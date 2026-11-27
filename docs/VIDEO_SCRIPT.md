@@ -1,24 +1,22 @@
 # Demo videos
 
-## Main video (hard limit 3:00; this script is 2:40)
+## Main video (must be under 3:00; this script is about 2:50)
 
-Record at 1080p, one browser window, no debug banner, no bookmarks bar. Do a practice run first: a round
-takes about 30 seconds, so cut the waiting in the edit. Have a funded guest session ready as a spare.
+Record at 1080p with no bookmarks bar. Use one normal and one private window (two normal windows share
+a guest wallet), the same asset and a 2-minute window, and check both show the same strike. Do one
+practice round first and cut the waiting in the edit.
 
 | Time | On screen | Say |
 |---|---|---|
-| 0:00–0:15 | Landing page | "Will SOL be above this price in thirty seconds? Tick is a prediction market where that question opens, settles and pays out on Solana in about half a minute. No order book: the two pools are the market." |
-| 0:15–0:30 | `/trade`, click **Try as a guest** | "No sign-up. That is a real devnet wallet, funded for me." |
-| 0:30–0:50 | Tap **Above**; hold on the confirmation toast | "My stake is on chain, confirmed in under a second or two. Read the time on screen. Since I'm alone, a clearly labelled demo liquidity wallet takes the other side." |
-| 0:50–1:10 | Countdown to the result card (cut the wait) | "The window closes. Anyone can settle it, and gets paid to. The price comes from Pyth, and the program refuses anything not published within twenty seconds of the close." |
-| 1:10–1:35 | Open **Proof**; scroll; click one Explorer link | "Don't trust me. This market's address is derived from its terms. Here is the price account that settled it, how many seconds from the close it was published, the payout arithmetic, and every transaction." |
-| 1:35–1:55 | `/leaderboard`, fairness panel | "Leaderboard and fairness numbers are read straight from the program. No database. We even show the half of the fee our v1 program strands, and how v2 fixes it." |
-| 1:55–2:20 | Agent run, spectator screen | "An AI agent can play it too: its own wallet, fixed spending limits, every call a real market. This is its screen." |
-| 2:20–2:40 | Architecture slide or README | "Why Solana: a thirty-second market needs stakes that land inside a ten-second price window, cheap enough for ten cents, with each trader in their own account. Built by a team of four. The program is on devnet; the address is in the README." |
+| 0:00–0:25 | Landing page | "Will SOL be higher than this when the window closes? Make the call, then check the result yourself. With Tick, a Solana program holds the stakes and a Pyth price decides." |
+| 0:25–0:40 | Two guest windows | "No sign-up. These are devnet wallets with test tokens, both run by us for this demo." |
+| 0:40–1:00 | Stake Above in one, Below in the other | "Same market, opposite sides. Our labelled demo wallet may join too, and you'll see it." |
+| 1:00–1:15 | Countdown and result | "The winning side takes the losing pool, minus a 2% fee." |
+| 1:15–2:05 | Proof page and one Explorer link, slowly | "Here is the settlement price. Here is the payout calculation. Here is the transaction on Solana. Check it yourself." |
+| 2:05–2:40 | Code and README | "An Anchor program, Pyth and Next.js. Devnet only. One wallet can upgrade the program, and half the fee stays locked. Much of this was built before the hackathon. Next: real two-sided demand." |
+| 2:40–2:50 | Team | "We're (names). Thanks for watching." |
 
-Say "under a second" only if your recorded toast shows it. Read the real number.
-
-**Record the spare takes:** one winning round and one losing round. A loss is a fine demo; a refund is not.
+Check every stake on the proof page and narrate what is actually there.
 
 ## Byte video (short, about 60–90 seconds)
 

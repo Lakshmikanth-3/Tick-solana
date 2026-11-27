@@ -39,8 +39,8 @@ the payout all live in one Anchor program.
    **Try as a guest**. No sign-up: a devnet wallet is made in your browser and funded with 5.00 tUSD
    and a little SOL for fees. (Or sign in with Google, email, X or a passkey for a wallet that follows
    you across devices.)
-2. Tap **Above** or **Below**. The stake confirms on Solana in under a second, and the toast tells you
-   exactly how long it took.
+2. Tap **Above** or **Below**. The stake usually confirms on Solana within a couple of seconds, and the
+   toast shows the measured time.
 3. On your own, nobody would be on the other side, and a one-sided market refunds rather than
    resolves. So the app's **demo liquidity** wallet takes the empty side, openly (see below), and you
    get a real win or loss.
@@ -49,7 +49,8 @@ the payout all live in one Anchor program.
 
 ## Verify anything
 
-Nothing the app shows comes from its own storage. Every result is read from the program's accounts:
+There is no app database. Every result is read from the program's accounts (your browser only
+remembers which markets you staked in, for the portfolio list):
 
 - **`/m/<market>`: a market's proof.** The market address and how to derive it from its terms, the
   vault, the Pyth price that settled it and how many seconds from the close it was published (the
@@ -88,7 +89,28 @@ reconstructed from the program's accounts after any interruption.
 
 `npx tsx scripts/e2e-byte.ts` plays a full run from the manifest against the deployed site and checks
 Byte's limits. In the run on 26 November 2026 the slowest call took 7.1s (limit 12s) and all five rounds
-settled. That script's player is a one-line momentum rule, not an AI.
+settled. Some runs on 28 November exceeded that limit (up to 17s), and the cause is not yet known.
+That script's player is a one-line momentum rule, not an AI.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B["Browser: Next.js app<br/>guest or Privy wallet"]
+  S["Next.js API routes<br/>fund, price, demo liquidity, settle, agent game"]
+  P["Tick program (Anchor)<br/>stake, settle, claim"]
+  O["Pyth receiver<br/>price accounts"]
+  H["Pyth Hermes<br/>signed prices"]
+  B -- "signs stake and claim" --> P
+  B -- "requests" --> S
+  S -- "fetches update" --> H
+  S -- "posts price" --> O
+  S -- "treasury signs" --> P
+  P -- "reads and verifies" --> O
+  P -- "accounts: markets, vaults, positions" --> B
+```
 
 ---
 
@@ -111,9 +133,9 @@ profit, never from a stake · 10s acceptance margin · 20s settlement tolerance 
 
 ### Why this needs Solana
 
-- **Sub-second confirmation.** A thirty-second market is only fair if a stake lands within the
-  program's ten-second price margin and settlement lands within its twenty-second tolerance. In our
-  end-to-end run a stake confirmed in 0.7s on devnet; the app measures and shows the time on every stake.
+- **Fast confirmation.** A thirty-second market is only fair if a stake lands within the
+  program's ten-second price margin and settlement lands within its twenty-second tolerance. Stakes in our
+  test runs on devnet confirmed in 0.6s to 1.7s; the app measures and shows the time on every stake.
 - **Per-trader accounts.** Each stake lives in its own `Position` PDA, seeded by `(market, owner)`, so
   traders never write each other's state. Within one market, the shared writes are the two pool
   counters and the vault; every claim debits that one vault, so claims in the same market are ordered
@@ -303,6 +325,9 @@ Of the deployed program — each with a proposed fix in [`docs/V2_PROGRAM.md`](d
 Of the app:
 
 - **Devnet only.** tUSD is ours and worth nothing.
+- **Our wallet is often the counterparty.** After a lone stake, and in every agent-game round, the
+  server's demo liquidity wallet takes the other side. It is labelled, but it is not real demand: we
+  have not shown that enough people will take opposite sides of the same window.
 - **The treasury-funded routes can be abused.** Funding, demo liquidity and price posting spend the
   treasury's devnet SOL. They require proof of a wallet and guests are rate-limited per instance, but
   nothing stops someone generating many keypairs, and the agent game's routes need no sign-up. Acceptable for devnet; on mainnet they would need real
@@ -335,8 +360,11 @@ Solana in October 2026 (`deployed.json`: devnet, 2026-10-14).
   from earlier versions (including a chart volume pane that was always empty), fixed a guest funding
   rate limit that a few reloads could trigger, and added the browser and API test suites.
 
+AI coding assistance (Claude) was used for parts of the code, testing and documentation; commits it
+helped with carry a co-author line.
+
 **About this repository's history.** It was started on 27 November 2026 by importing the existing code
-file by file. Commits marked `Import pre-hackathon work` carry today's date but **the code in them was
+file by file. Commits marked `Import pre-hackathon work` carry the date 27 November 2026 but **the code in them was
 written before the hackathon**, as listed above; the few cleanup edits of 27 November are included in
 those files. The original development history is in
 [Khalid-000-ME/tick](https://github.com/Khalid-000-ME/tick), which does not include the work of 25–26
