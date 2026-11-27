@@ -9,7 +9,7 @@ export default function Terms() {
     <main className="legal">
       <Link href="/" className="legal-back">← tick</Link>
       <h1>Terms of Use</h1>
-      <p className="legal-date">Last updated 26 November 2026</p>
+      <p className="legal-date">Last updated 28 November 2026</p>
 
       <h2>What Tick is</h2>
       <p>
@@ -52,7 +52,7 @@ export default function Terms() {
       </p>
 
       <h2>Contact</h2>
-      <p>Questions about these terms: contact the team through the project repository.</p>
+      <p>Questions about these terms: contact the team through the <a href="https://github.com/Lakshmikanth-3/Tick-solana/issues" target="_blank" rel="noreferrer">project repository</a>.</p>
     </main>
   );
 }

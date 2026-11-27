@@ -9,7 +9,7 @@ export default function Privacy() {
     <main className="legal">
       <Link href="/" className="legal-back">← tick</Link>
       <h1>Privacy Policy</h1>
-      <p className="legal-date">Last updated 13 October 2026</p>
+      <p className="legal-date">Last updated 28 November 2026</p>
 
       <h2>The short version</h2>
       <p>
@@ -28,7 +28,7 @@ export default function Privacy() {
       <h2>What we do not collect</h2>
       <p>
         No advertising identifiers, no behavioural profiles, no location, no contacts, and no private keys. Your embedded
-        wallet&apos;s key is handled by Privy, not by us.
+        wallet&apos;s key is handled by Privy, not by us. A guest wallet&apos;s key is made and kept in your own browser.
       </p>
 
       <h2>Who else is involved</h2>
@@ -45,8 +45,7 @@ export default function Privacy() {
 
       <h2>Your choices</h2>
       <p>
-        You can stop using the app and log out at any time. To ask about your data, contact the team through the project
-        repository. We cannot delete anything that is already on the blockchain.
+        You can stop using the app and log out at any time. To ask about your data, contact the team through the <a href="https://github.com/Lakshmikanth-3/Tick-solana/issues" target="_blank" rel="noreferrer">project repository</a>. We cannot delete anything that is already on the blockchain.
       </p>
 
       <h2>Children</h2>
