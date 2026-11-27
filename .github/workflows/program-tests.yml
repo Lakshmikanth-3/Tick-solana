@@ -25,7 +25,7 @@ jobs:
       - run: |
           set -o pipefail
           npm test 2>&1 | tee test.log || {
-            grep -E "not ok|Error|error|expected|actual" test.log | head -9 | while IFS= read -r line; do echo "::error::$line"; done
+            echo "::error::$(grep -vE '^s*$' test.log | head -45 | sed 's/%/%25/g' | awk '{printf "%s%%0A", substr($0,1,220)}')"
             exit 1
           }
         working-directory: solana/tests
