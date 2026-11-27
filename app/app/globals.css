@@ -3290,3 +3290,10 @@ button.landing-nav-cta { font-size: 13px; }
 .watch-dots i.is-void { background: #d9a441; } .watch-dots i.is-open { background: #d8f35f; }
 .watch-wait { margin: auto; color: #8d978a; }
 .watch ~ .skip-link { display: none; }
+
+/* Keeps the pool figure readable in dark mode, and all three nav links on a narrow phone. */
+.terminal-shell .pool-split > div:first-child strong { color: var(--t-ink); }
+@media (max-width: 430px) {
+  .terminal-shell.is-flat .terminal-header .terminal-nav { gap: 0; }
+  .terminal-shell.is-flat .terminal-header .terminal-nav a { padding: 7px 6px; font-size: 11.5px; }
+}
