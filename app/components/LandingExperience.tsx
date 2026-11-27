@@ -158,7 +158,7 @@ export function LandingExperience() {
           <p>An AI agent can play it too</p>
           <h2>Five rounds.<br /><em>Every call on chain.</em></h2>
           <p>The agent gets its own devnet wallet and calls above or below. The server signs within fixed limits, and every round has a proof page.</p>
-          <a className="landing-secondary" href="/byte-game.md">Read the game manifest <ArrowUpRight weight="bold" /></a>
+          <a className="landing-primary" href="/byte-game.md">Read the game manifest <ArrowUpRight weight="bold" /></a>
         </section>
 
         <section className="landing-close">

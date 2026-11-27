@@ -1458,7 +1458,7 @@ h2 { font-weight: 450; letter-spacing: -.055em; line-height: 1.08; }
 .stake-market { display: flex; flex-direction: column; gap: 2px; }
 .stake-market small { color: var(--t-dim); font-size: 11px; }
 .mono { font-family: var(--font-geist-mono), monospace; }
-.stake-result { display: flex; align-items: center; gap: 10px; }
+.stake-result { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pill { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--t-line); }
 .stake-row.tone-won .pill { background: var(--t-up); color: #fff; } .stake-row.tone-won .pnl { color: var(--t-up); }
 .stake-row.tone-lost .pill { background: var(--t-down); color: #fff; } .stake-row.tone-lost .pnl { color: var(--t-down); }
@@ -2238,7 +2238,7 @@ button.confirm-skip { background: none; border: 0; padding: 4px 0 0; cursor: poi
 .auth-switch button { border: 0; background: none; padding: 0; color: var(--a-ink); font: 600 13px var(--font-geist-sans), sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* A win shows the profit, with what came back underneath it, so the two are never confused. */
-.stake-result .pnl small { display: block; margin-top: 2px; font: 10px var(--font-geist-mono), monospace; color: var(--t-dim); letter-spacing: .02em; white-space: nowrap; }
+.stake-result .pnl small { display: block; margin-top: 2px; font: 10px var(--font-geist-mono), monospace; color: var(--t-dim); letter-spacing: .02em; white-space: normal; }
 
 /* ---- The app navbar: one black capsule ----
    It floats under the running strip with space around it, and keeps its own colours whatever
