@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+cache/
+broadcast/
+.env
+.env.local
+*.tsbuildinfo
+app/.data/
+.DS_Store
+.agents/skills/
