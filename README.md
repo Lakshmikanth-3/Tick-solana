@@ -89,7 +89,8 @@ reconstructed from the program's accounts after any interruption.
 
 `npx tsx scripts/e2e-byte.ts` plays a full run from the manifest against the deployed site and checks
 Byte's limits. In the run on 26 November 2026 the slowest call took 7.1s (limit 12s) and all five rounds
-settled. Some runs on 28 November exceeded that limit (up to 17s), and the cause is not yet known.
+settled. Some runs on 28 November exceeded that limit (up to 17s), cause unknown; the latest run that
+day passed, with a slowest reveal of 7.2s.
 That script's player is a one-line momentum rule, not an AI.
 
 ---
