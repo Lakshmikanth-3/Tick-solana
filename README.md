@@ -183,7 +183,18 @@ LiteSVM ships no Windows binary; use WSL. Use Node 24: on Node 22 the test proce
 `.github/workflows/program-tests.yml` runs the same in CI on
 every push.
 
-End-to-end, against the deployed site (devnet; uses the treasury in `app/.env.local`):
+Browser and API tests, against the deployed site or `E2E_APP=http://localhost:3000`. They drive the
+installed Chrome, so there is nothing extra to download:
+
+```bash
+cd app
+npm test              # every page and control, mobile width, and what the API must refuse; spends nothing
+npm run test:guest    # one guest from first visit to proof page; spends devnet funds
+```
+
+The public devnet RPC rate-limits bursts, which can fail the guest run; set `NEXT_PUBLIC_SOLANA_RPC`.
+
+End-to-end on chain, against the deployed site (devnet; uses the treasury in `app/.env.local`):
 
 ```bash
 cd app
@@ -220,6 +231,7 @@ lib/server/auth.ts       Privy-token or guest-signature proof that a caller hold
 lib/guest.ts             guest wallets
 app/api/solana/          price posting, funding, demo liquidity and the fallback settler
 app/m, app/w             the proof and wallet pages; app/leaderboard
+e2e/                     browser and API tests
 ```
 
 ### The strike has to be shared
@@ -319,7 +331,9 @@ Solana in October 2026 (`deployed.json`: devnet, 2026-10-14).
   old Android APK and its download link, unused files, dead app links), reorganised `docs/` and added
   the reading order for judges; fixed staking while a window is loading, the portfolio table, light-theme
   and mobile layout glitches; required wallet proof for price posting; one-tap staking for guests; an
-  agent game section on the landing page.
+  agent game section on the landing page. On 28 November: removed dead code and unused packages left
+  from earlier versions (including a chart volume pane that was always empty), fixed a guest funding
+  rate limit that a few reloads could trigger, and added the browser and API test suites.
 
 **About this repository's history.** It was started on 27 November 2026 by importing the existing code
 file by file. Commits marked `Import pre-hackathon work` carry today's date but **the code in them was
