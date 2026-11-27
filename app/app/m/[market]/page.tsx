@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicKey } from "@solana/web3.js";
 import { PublicShell } from "@/components/PublicShell";
-import { marketProof, SETTLE_TOLERANCE, type MarketProof } from "@/lib/server/chain";
+import { housePubkey, marketProof, SETTLE_TOLERANCE, type MarketProof } from "@/lib/server/chain";
 import { SOLANA, vaultPda } from "@/lib/solana/program";
 import { explorer, price, short, signed, tokens, when } from "@/lib/format";
 
@@ -53,6 +53,7 @@ export default async function MarketPage({ params }: { params: Promise<{ market:
   const nowS = Math.floor(Date.now() / 1000);
   const status = m.settled ? (m.void ? "Voided · refunded" : `Settled · ${m.aboveWon ? "ABOVE" : "BELOW"} won`) : nowS < m.closesAt ? "Open" : "Closed · awaiting settlement";
   const sp = proof.settlementPrice;
+  const house = housePubkey();
 
   return (
     <PublicShell>
@@ -146,7 +147,7 @@ export default async function MarketPage({ params }: { params: Promise<{ market:
             <div className="chain-head" role="row"><span>Trader</span><span>Side</span><span>Stake</span><span>Result</span><span>Payout</span><span>Claimed</span></div>
             {proof.positions.map((p) => (
               <div className={`chain-row tone-${p.outcome}`} role="row" key={`${p.position}-${p.side}`}>
-                <span><Link className="mono" href={`/w/${p.owner}`}>{short(p.owner)}</Link></span>
+                <span><Link className="mono" href={`/w/${p.owner}`}>{short(p.owner)}</Link>{p.owner === house && <em className="chain-badge" title="The server's wallet, which takes the other side of a lone stake so a solo trader still gets a real result.">demo liquidity</em>}</span>
                 <span className={p.side === "ABOVE" ? "side-up" : "side-down"}>{p.side}</span>
                 <span className="mono">{tokens(p.stake)}</span>
                 <span><b className="pill">{OUTCOME[p.outcome]}</b>{p.pnl !== null && p.outcome !== "void" && <> <span className="mono">{signed(p.pnl)}</span></>}</span>

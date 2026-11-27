@@ -120,7 +120,7 @@ function viewsOf(p: PositionAccount, m: MarketAccount, nowS: number): PositionVi
 }
 
 /** The server's own keypair is a trader too (it seeds demo liquidity), and is labelled as such. */
-function housePubkey(): string | null {
+export function housePubkey(): string | null {
   const raw = process.env.SOLANA_TREASURY_SK?.trim();
   if (!raw) return null;
   try {
