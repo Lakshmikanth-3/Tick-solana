@@ -28,6 +28,8 @@ type Keypair = Web3.Keypair;
 type PublicKey = Web3.PublicKey;
 type TransactionInstruction = Web3.TransactionInstruction;
 
+__w(2,"STEP imports ok
+");
 const PROGRAM_ID = new PublicKey("5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v");
 const PYTH_RECEIVER = new PublicKey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
 const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
@@ -45,7 +47,11 @@ const CLOSE = NOW + 30;
 const mintAuthority = Keypair.generate();
 const MINT = Keypair.generate().publicKey;
 process.env.NEXT_PUBLIC_SOLANA_MINT = MINT.toBase58();
+__w(2,"STEP before client
+");
 const P = await import("../../app/lib/solana/program.ts");
+__w(2,"STEP client ok
+");
 
 /* ------------------------------------------------------------------ byte packing */
 
