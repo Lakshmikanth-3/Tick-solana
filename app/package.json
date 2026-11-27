@@ -1,0 +1,63 @@
+{
+  "name": "app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "keeper": "tsx scripts/keeper.ts",
+    "e2e": "tsx scripts/pyth-e2e.ts",
+    "settler": "tsx scripts/settler.ts",
+    "latency": "tsx scripts/measure-latency.ts",
+    "dev:all": "concurrently -n web,keeper -c cyan,magenta \"next dev\" \"tsx scripts/keeper.ts 'BTC/USD,ETH/USD,SOL/USD' 4\"",
+    "wallets": "tsx scripts/privy-wallets.ts",
+    "mcp": "tsx mcp/server.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "@privy-io/react-auth": "^3.47.0",
+    "@pythnetwork/hermes-client": "^3.1.0",
+    "@pythnetwork/pyth-solana-receiver": "^0.16.0",
+    "@solana-program/memo": "^0.10.0",
+    "@solana/kit": "5.5.1",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.98.0",
+    "@stripe/stripe-js": "^10.0.0",
+    "jose": "4.15.9",
+    "lightweight-charts": "^5.2.1",
+    "motion": "^14.0.0",
+    "next": "16.3.8",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "rpc-websockets": "^9.0.2",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "concurrently": "^10.0.5",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.8",
+    "playwright": "^1.64.0",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "zod": "^4.6.5"
+  },
+  "overrides": {
+    "jito-ts": {
+      "@solana/web3.js": {
+        "rpc-websockets": "7.11.0"
+      }
+    },
+    "rpc-websockets": {
+      "uuid": "^10.0.0"
+    }
+  }
+}
