@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { usePrivy } from "@privy-io/react-auth";
 import { useWallets, useCreateWallet } from "@privy-io/react-auth/solana";
-import { useChain } from "@/lib/useChain";
 
 /**
  * Makes sure a signed-in account has a Solana wallet.
@@ -17,11 +16,10 @@ export function SolanaWalletGuard() {
   const { ready, authenticated } = usePrivy();
   const { wallets } = useWallets();
   const { createWallet } = useCreateWallet();
-  const { isSolana } = useChain();
   const asked = useRef(false);
 
   useEffect(() => {
-    if (!ready || !authenticated || !isSolana) return;
+    if (!ready || !authenticated) return;
     if (wallets.length > 0) { asked.current = false; return; }
     if (asked.current) return;
     asked.current = true;
@@ -32,7 +30,7 @@ export function SolanaWalletGuard() {
       console.error("[tick] could not create a Solana wallet:", e);
       asked.current = true;
     });
-  }, [ready, authenticated, isSolana, wallets.length, createWallet]);
+  }, [ready, authenticated, wallets.length, createWallet]);
 
   return null;
 }

@@ -63,7 +63,7 @@ export async function authorizeWallet(body: AuthBody, purpose: GuestPurpose): Pr
     if (!did) return { ok: false, status: 401, error: "Sign in again." };
     const accounts = await linkedAccountsOf(did, appId, secret);
     if (!accounts) return { ok: false, status: 502, error: "Could not check that wallet." };
-    if (!ownsWallet(accounts, address, "solana")) return { ok: false, status: 403, error: "That wallet is not on your account." };
+    if (!ownsWallet(accounts, address)) return { ok: false, status: 403, error: "That wallet is not on your account." };
     return { ok: true, address, kind: "privy" };
   }
 
