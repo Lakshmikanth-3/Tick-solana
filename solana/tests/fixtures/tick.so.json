@@ -1,0 +1,10 @@
+{
+  "program": "5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v",
+  "programData": "cTMUxBytqGs5paDUk8PTGhBekEUk5iMYd8WQeG8qpaU",
+  "cluster": "devnet",
+  "deploySlot": "510903969",
+  "upgradeAuthority": "5mseqiAVTHpczr4PCSFVU16GBP7wKwn4Fnp7tUVQBBeh",
+  "bytes": 290840,
+  "sha256": "f173edd5911fda0ea7aeead59505ddd10af0e65f2b4616f87a1a798d7fcb6f57",
+  "dumpedAt": "2026-11-26T11:20:03.059Z"
+}
