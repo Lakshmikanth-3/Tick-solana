@@ -15,7 +15,9 @@ jobs:
         with:
           node-version: 22
       # The tests import the app's instruction builders, so the app's dependencies come first.
-      - run: npm ci
+      # Not `npm ci`: the dependency overrides leave the lockfile out of step with what npm computes.
+      # The second command removes an old rpc-websockets that breaks @solana/web3.js if nested there.
+      - run: npm install --no-audit --no-fund && rm -rf node_modules/@solana/web3.js/node_modules/rpc-websockets
         working-directory: app
       - run: npm install
         working-directory: solana/tests
