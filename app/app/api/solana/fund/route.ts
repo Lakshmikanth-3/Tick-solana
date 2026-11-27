@@ -31,9 +31,6 @@ export async function POST(req: Request) {
 
   const auth = await authorizeWallet(body, "fund");
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
-  if (auth.kind === "guest" && !guestAllowance(req, "fund", GUEST_FUNDS_PER_HOUR)) {
-    return NextResponse.json({ error: "Too many new guest wallets from here. Sign up instead, or try again later." }, { status: 429 });
-  }
 
   const who = new PublicKey(auth.address);
   const connection = new Connection(SOLANA.rpc, "confirmed");
@@ -44,12 +41,19 @@ export async function POST(req: Request) {
   // checking tokens alone used to answer "already funded" to exactly that wallet.
   const [held, sol] = await Promise.all([
     getAccount(connection, ata).then((a) => a.amount).catch(() => null), // null: no token account yet
-    connection.getBalance(who),
+    connection.getBalance(who).catch(() => null),
   ]);
+  // The RPC could not say what the wallet holds: answer that, so the browser retries.
+  if (sol === null) return NextResponse.json({ error: "Solana is busy. Retrying shortly." }, { status: 502 });
   const needSol = sol < LAMPORTS / 2;
   const needTokens = held === null || held < GIFT_UNITS;
   if (!needSol && !needTokens) {
     return NextResponse.json({ ok: true, already: true, balance: (held ?? 0n).toString() });
+  }
+  // Counted only when the treasury is about to pay: a funded guest asks again on every page load,
+  // and those requests must not use up the allowance.
+  if (auth.kind === "guest" && !guestAllowance(req, "fund", GUEST_FUNDS_PER_HOUR)) {
+    return NextResponse.json({ error: "Too many new guest wallets from here. Sign up instead, or try again later." }, { status: 429 });
   }
 
   const tx = new Transaction();

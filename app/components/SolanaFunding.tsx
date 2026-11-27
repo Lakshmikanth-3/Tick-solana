@@ -74,6 +74,11 @@ export function SolanaFunding() {
             // Not being able to fund is worth knowing about; a silent failure here reads as a
             // broken app a minute later, when the first stake is refused for an empty balance.
             console.warn("[tick] funding attempt", attempt + 1, "failed:", res.status, body.error);
+            // Rate limited: say why, and leave it marked as asked so nothing asks again on this page.
+            if (res.status === 429) {
+              if (alive.current) setNote({ text: body.error ?? "Too many requests. Try again later.", bad: true });
+              return;
+            }
             // The server is unconfigured or refusing outright: retrying cannot help.
             if (res.status === 503 || res.status === 400) break;
           }
@@ -82,8 +87,7 @@ export function SolanaFunding() {
         }
         if (attempt < RETRY_MS.length) await new Promise((r) => setTimeout(r, RETRY_MS[attempt]));
       }
-      // Allow the next visit to try again.
-      asked.current.delete(key);
+      // The key stays marked, so a re-render cannot start the loop again; a reload tries afresh.
       if (alive.current) {
         setNote({
           text: "Could not add your starting tokens. Reload to try again — you need them to place a stake.",
