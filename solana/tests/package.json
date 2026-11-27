@@ -1,0 +1,14 @@
+{
+  "name": "tick-program-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests for the Tick program, run with LiteSVM against the bytecode deployed on devnet.",
+  "scripts": {
+    "test": "tsx --test program.test.ts"
+  },
+  "devDependencies": {
+    "@solana/web3.js": "1.98.4",
+    "litesvm": "0.8.0",
+    "tsx": "4.23.15"
+  }
+}
