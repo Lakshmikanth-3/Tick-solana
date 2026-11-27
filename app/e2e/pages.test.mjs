@@ -31,6 +31,12 @@ describe("pages", () => {
     assert.equal(res.status, 404);
   });
 
+  it("the not-found page leads somewhere that exists", async () => {
+    await b.go("/no-such-page");
+    const href = await b.until(`document.querySelector("main a[href]")?.getAttribute("href")`);
+    assert.equal((await fetch(BASE + href)).status, 200, href);
+  });
+
   it("every internal link on the landing page resolves", async () => {
     await b.go("/");
     const links = await b.js(`[...new Set([...document.querySelectorAll("a[href^='/']")].map((a) => a.getAttribute("href")))]`);
