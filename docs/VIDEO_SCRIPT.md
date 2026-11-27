@@ -14,7 +14,7 @@ practice round first and cut the waiting in the edit.
 | 1:00–1:15 | Countdown and result | "The winning side takes the losing pool, minus a 2% fee." |
 | 1:15–2:05 | Proof page and one Explorer link, slowly | "Here is the settlement price. Here is the payout calculation. Here is the transaction on Solana. Check it yourself." |
 | 2:05–2:40 | Code and README | "An Anchor program, Pyth and Next.js. Devnet only. One wallet can upgrade the program, and half the fee stays locked. Much of this was built before the hackathon. Next: real two-sided demand." |
-| 2:40–2:50 | Team | "We're (names). Thanks for watching." |
+| 2:40–2:50 | Team | "I'm Lakshmikanth S. Thanks for watching." |
 
 Check every stake on the proof page and narrate what is actually there.
 
