@@ -106,7 +106,7 @@ export function WalletMenu({ wallet, onCopied }: { wallet: Wallet_; onCopied?: (
             type="button"
             role="menuitem"
             onClick={() => {
-              void navigator.clipboard?.writeText(account);
+              navigator.clipboard?.writeText(account).catch(() => {});
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
               onCopied?.(account);

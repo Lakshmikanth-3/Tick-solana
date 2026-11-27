@@ -32,7 +32,8 @@ export function ShareActions({ address, net, compact = false }: { address: strin
         type="button"
         className="share-copy"
         onClick={() => {
-          void navigator.clipboard?.writeText(url);
+          // Refused when the page is not focused or the browser blocks it; the link is still on screen.
+          navigator.clipboard?.writeText(url).catch(() => {});
           setCopied(true);
           setTimeout(() => setCopied(false), 1600);
         }}
