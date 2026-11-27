@@ -174,7 +174,9 @@ export function MarketTerminal() {
     // confirm sheet can stay open across one, so reading the live market again at confirm time
     // would stake them into a different strike and a different close than the ones they agreed to.
     const frozen = { strike: strikeOverride ?? market.terms.strike, closesAt: market.terms.closesAt };
-    if (settings.stakeMode === "tap") { void placeStake(which, frozen); return; }
+    // A guest stakes in one tap: the tokens have no value, and a confirm step can outlast a
+    // thirty-second window. A guest who picked slide-to-confirm keeps it.
+    if (settings.stakeMode === "tap" || (wallet.isGuest && settings.stakeMode === "confirm")) { void placeStake(which, frozen); return; }
     frozenRef.current = frozen;
     setPending(which);
   }
@@ -328,10 +330,10 @@ export function MarketTerminal() {
           {market.poolAbove === 0n && market.poolBelow === 0n && <p className="ticket-disclosure">Nobody has called this window yet. Take a side and you set the opening price; if nobody takes the other side the market voids and your stake comes back in full.</p>}
           {!market.twoSided && (market.poolAbove > 0n || market.poolBelow > 0n) && <p className="ticket-disclosure">One side only so far. If nobody takes the other side this market voids and everyone is refunded.</p>}
           <fieldset className="side-picker is-order"><legend>{closed ? `Market closed · reopens ${nextOpenLabel()}` : status !== "ready" ? "Log in to take a side" : solana.busy ? solana.step || "Staking…" : `Tap a side to stake ${amount} tUSD`}</legend>
-            <button type="button" className="side-up" disabled={solana.busy || closed} onClick={() => requestStake("ABOVE")}>
+            <button type="button" className="side-up" disabled={solana.busy || closed || !market.terms} onClick={() => requestStake("ABOVE")}>
               <span>Above</span><strong>{impliedAbove.toFixed(0)}%</strong><small>{market.poolBelow === 0n ? "first in" : `pays ${returnFor("ABOVE").toFixed(2)}`}</small>
             </button>
-            <button type="button" className="side-down" disabled={solana.busy || closed} onClick={() => requestStake("BELOW")}>
+            <button type="button" className="side-down" disabled={solana.busy || closed || !market.terms} onClick={() => requestStake("BELOW")}>
               <span>Below</span><strong>{(100 - impliedAbove).toFixed(0)}%</strong><small>{market.poolAbove === 0n ? "first in" : `pays ${returnFor("BELOW").toFixed(2)}`}</small>
             </button>
           </fieldset>
