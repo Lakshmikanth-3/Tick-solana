@@ -175,10 +175,12 @@ BELOW; one-sided voids refunding in full; exact payouts, the settler's bounty an
 double claims and claims before settlement.
 
 ```bash
-cd app && npm ci && cd ../solana/tests && npm install && npm test   # Linux or macOS
+cd app && npm install && rm -rf node_modules/@solana/web3.js/node_modules/rpc-websockets
+cd ../solana/tests && npm install && npm test   # Linux or macOS
 ```
 
-LiteSVM ships no Windows binary; use WSL. Use Node 24: on Node 22 the test process crashed in CI. `.github/workflows/program-tests.yml` runs the same in CI on
+LiteSVM ships no Windows binary; use WSL. Use Node 24: on Node 22 the test process crashed in CI.
+`.github/workflows/program-tests.yml` runs the same in CI on
 every push.
 
 End-to-end, against the deployed site (devnet; uses the treasury in `app/.env.local`):
