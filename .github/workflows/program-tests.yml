@@ -25,7 +25,6 @@ jobs:
       - run: |
           set -o pipefail
           npm test 2>&1 | tee test.log || {
-            echo "::error::TRACE%0A$(grep STEP test.log | head -30 | awk '{printf "%s%%0A", substr($0,1,150)}')"
             echo "::error::$(grep -vE '^s*$' test.log | head -45 | sed 's/%/%25/g' | awk '{printf "%s%%0A", substr($0,1,220)}')"
             exit 1
           }

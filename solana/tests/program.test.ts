@@ -1,4 +1,3 @@
-import { writeSync as __w } from "node:fs";
 /**
  * Tests for the Tick program, run against the EXACT bytecode deployed on devnet.
  *
@@ -16,19 +15,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { LiteSVM, FailedTransactionMetadata, type TransactionMetadata } from "litesvm";
-import { createRequire } from "node:module";
-import type * as Web3 from "@solana/web3.js";
+import { Keypair, PublicKey, Transaction, TransactionInstruction, SystemProgram } from "@solana/web3.js";
 
-// Loaded through require so this file gets the same copy of web3.js as LiteSVM, which is CommonJS.
-// With an ESM import its `instanceof Transaction` check fails, it reads a legacy transaction as a
-// versioned one, and the native code crashes with std::bad_alloc.
-const { Keypair, PublicKey, Transaction, TransactionInstruction, SystemProgram } =
-  createRequire(import.meta.url)("@solana/web3.js") as typeof Web3;
-type Keypair = Web3.Keypair;
-type PublicKey = Web3.PublicKey;
-type TransactionInstruction = Web3.TransactionInstruction;
-
-__w(2,"STEP imports ok\n");
 const PROGRAM_ID = new PublicKey("5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v");
 const PYTH_RECEIVER = new PublicKey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
 const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
@@ -46,9 +34,7 @@ const CLOSE = NOW + 30;
 const mintAuthority = Keypair.generate();
 const MINT = Keypair.generate().publicKey;
 process.env.NEXT_PUBLIC_SOLANA_MINT = MINT.toBase58();
-__w(2,"STEP before client\n");
 const P = await import("../../app/lib/solana/program.ts");
-__w(2,"STEP client ok\n");
 
 /* ------------------------------------------------------------------ byte packing */
 
@@ -90,16 +76,16 @@ const terms = (o: Partial<{ strike: bigint; closesAt: number }> = {}) => ({
 });
 
 function world() {
-  __w(2,"STEP world\n"); const svm = new LiteSVM(); __w(2,"STEP new ok\n");
+  const svm = new LiteSVM();
   svm.addProgramFromFile(PROGRAM_ID, FIXTURE);
-  __w(2,"STEP program ok\n"); setTime(svm, NOW); __w(2,"STEP time ok\n");
+  setTime(svm, NOW);
   svm.setAccount(MINT, account(mintData(), TOKEN_PROGRAM));
   const people = { alice: Keypair.generate(), bob: Keypair.generate(), carol: Keypair.generate(), settler: Keypair.generate() };
   for (const k of Object.values(people)) {
     svm.airdrop(k.publicKey, 10_000_000_000n);
     svm.setAccount(pk(P.tokenAccount(k.publicKey)), account(tokenData(k.publicKey, 100_000_000n), TOKEN_PROGRAM));
   }
-  __w(2,"STEP accounts ok\n"); return { svm, ...people };
+  return { svm, ...people };
 }
 
 function setTime(svm: LiteSVM, unix: number) {
@@ -125,11 +111,11 @@ const local = (ix: { programId: { toBase58(): string }; keys: { pubkey: { toBase
 
 function send(svm: LiteSVM, signer: Keypair, ...ixs: Parameters<typeof local>[0][]) {
   const tx = new Transaction();
-  __w(2,"STEP send\n"); tx.recentBlockhash = svm.latestBlockhash(); __w(2,"STEP blockhash "+tx.recentBlockhash+"\n");
+  tx.recentBlockhash = svm.latestBlockhash();
   tx.feePayer = signer.publicKey;
   tx.add(...ixs.map(local));
-  tx.sign(signer); __w(2,"STEP signed "+tx.serialize().length+" legacy "+(tx instanceof Transaction)+"\n");
-  const result = svm.sendTransaction(tx); __w(2,"STEP sent\n");
+  tx.sign(signer);
+  const result = svm.sendTransaction(tx);
   svm.expireBlockhash(); // an identical transaction later must not be rejected as a duplicate
   return result;
 }

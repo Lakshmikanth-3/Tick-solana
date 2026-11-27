@@ -178,6 +178,9 @@ double claims and claims before settlement.
 cd app && npm ci && cd ../solana/tests && npm install && npm test   # Linux or macOS
 ```
 
+**Status, 27 November 2026:** these tests do not pass yet. In CI the test process crashes with
+`std::bad_alloc` before any test runs, so none of the coverage above is verified.
+
 LiteSVM ships no Windows binary; use WSL. `.github/workflows/program-tests.yml` runs the same in CI on
 every push.
 
