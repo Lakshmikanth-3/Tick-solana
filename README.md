@@ -290,8 +290,8 @@ Of the app:
 
 - **Devnet only.** tUSD is ours and worth nothing.
 - **The treasury-funded routes can be abused.** Funding, demo liquidity and price posting spend the
-  treasury's devnet SOL. They require proof of a wallet and are rate-limited per instance, but nothing
-  stops someone generating many keypairs. Acceptable for devnet; on mainnet they would need real
+  treasury's devnet SOL. They require proof of a wallet and guests are rate-limited per instance, but
+  nothing stops someone generating many keypairs, and the agent game's routes need no sign-up. Acceptable for devnet; on mainnet they would need real
   accounts or a captcha.
 - **Feeds nobody maintains.** A market on a quiet devnet feed works only because the server posts a
   price; if Hermes is unreachable, stakes on that feed are refused, which is the freshness rule working.
@@ -315,7 +315,9 @@ Solana in October 2026 (`deployed.json`: devnet, 2026-10-14).
   spectator screen) and the fairness panel.
 - **27–29 November 2026, during the hackathon:** removed the leftovers of the earlier EVM version (the
   old Android APK and its download link, unused files, dead app links), reorganised `docs/` and added
-  the reading order for judges.
+  the reading order for judges; fixed staking while a window is loading, the portfolio table, light-theme
+  and mobile layout glitches; required wallet proof for price posting; one-tap staking for guests; an
+  agent game section on the landing page.
 
 **About this repository's history.** It was started on 27 November 2026 by importing the existing code
 file by file. Commits marked `Import pre-hackathon work` carry today's date but **the code in them was
