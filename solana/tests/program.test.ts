@@ -1,3 +1,4 @@
+import { writeSync as __w } from "node:fs";
 /**
  * Tests for the Tick program, run against the EXACT bytecode deployed on devnet.
  *
@@ -86,16 +87,21 @@ const terms = (o: Partial<{ strike: bigint; closesAt: number }> = {}) => ({
 });
 
 function world() {
-  const svm = new LiteSVM();
+  __w(2,"STEP world
+"); const svm = new LiteSVM(); __w(2,"STEP new ok
+");
   svm.addProgramFromFile(PROGRAM_ID, FIXTURE);
-  setTime(svm, NOW);
+  __w(2,"STEP program ok
+"); setTime(svm, NOW); __w(2,"STEP time ok
+");
   svm.setAccount(MINT, account(mintData(), TOKEN_PROGRAM));
   const people = { alice: Keypair.generate(), bob: Keypair.generate(), carol: Keypair.generate(), settler: Keypair.generate() };
   for (const k of Object.values(people)) {
     svm.airdrop(k.publicKey, 10_000_000_000n);
     svm.setAccount(pk(P.tokenAccount(k.publicKey)), account(tokenData(k.publicKey, 100_000_000n), TOKEN_PROGRAM));
   }
-  return { svm, ...people };
+  __w(2,"STEP accounts ok
+"); return { svm, ...people };
 }
 
 function setTime(svm: LiteSVM, unix: number) {
@@ -121,11 +127,15 @@ const local = (ix: { programId: { toBase58(): string }; keys: { pubkey: { toBase
 
 function send(svm: LiteSVM, signer: Keypair, ...ixs: Parameters<typeof local>[0][]) {
   const tx = new Transaction();
-  tx.recentBlockhash = svm.latestBlockhash();
+  __w(2,"STEP send
+"); tx.recentBlockhash = svm.latestBlockhash(); __w(2,"STEP blockhash "+tx.recentBlockhash+"
+");
   tx.feePayer = signer.publicKey;
   tx.add(...ixs.map(local));
-  tx.sign(signer);
-  const result = svm.sendTransaction(tx);
+  tx.sign(signer); __w(2,"STEP signed "+tx.serialize().length+" legacy "+(tx instanceof Transaction)+"
+");
+  const result = svm.sendTransaction(tx); __w(2,"STEP sent
+");
   svm.expireBlockhash(); // an identical transaction later must not be rejected as a duplicate
   return result;
 }
