@@ -154,6 +154,13 @@ export function LandingExperience() {
           </div>
         </section>
 
+        <section className="landing-close" id="agents">
+          <p>An AI agent can play it too</p>
+          <h2>Five rounds.<br /><em>Every call on chain.</em></h2>
+          <p>The agent gets its own devnet wallet and calls above or below. The server signs within fixed limits, and every round has a proof page.</p>
+          <a className="landing-secondary" href="/byte-game.md">Read the game manifest <ArrowUpRight weight="bold" /></a>
+        </section>
+
         <section className="landing-close">
           <p>Thirty-second markets on crypto and equities, settled on Solana.</p>
           <h2>Thirty seconds.<br />One call.<br /><em>Settled on chain.</em></h2>
