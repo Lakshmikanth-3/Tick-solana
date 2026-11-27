@@ -47,7 +47,7 @@ async function main() {
 
   const guest = Keypair.generate();
   const address = guest.publicKey.toBase58();
-  const proof = (purpose: "fund" | "counter") => {
+  const proof = (purpose: "fund" | "counter" | "price") => {
     const message = guestMessage(purpose, address, Math.floor(Date.now() / 1000));
     const sig = ed25519.sign(new TextEncoder().encode(message), guest.secretKey.slice(0, 32));
     return { message, signature: Buffer.from(sig).toString("base64") };
@@ -82,7 +82,7 @@ async function main() {
   const posted = await readPrice(c, feedId).catch(() => null);
   let priceUpdate: PublicKey | undefined;
   if (!posted || Math.floor(Date.now() / 1000) - posted.publishTime > RULES.acceptMarginSeconds) {
-    const r = await post("/api/solana/price", { feedId: SOL_USD });
+    const r = await post("/api/solana/price", { address, guest: proof("price"), feedId: SOL_USD });
     if (r.status !== 200) throw new Error(`price post failed: ${JSON.stringify(r.json)}`);
     priceUpdate = new PublicKey(r.json.priceAccount as string);
   }

@@ -184,10 +184,12 @@ export function useSolanaStake() {
           let priceUpdate: PublicKey | undefined;
           if (sponsoredStale || attempt > 0) {
             setStep(attempt > 0 ? "Price moved on, posting a fresher one" : "Posting a fresh price");
+            const proof = await auth("price");
+            if (!proof) return { ok: false, message: "Sign in again to post a fresh price." };
             const res = await fetch("/api/solana/price", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ feedId: toHex(terms.feedId) }),
+              body: JSON.stringify({ ...proof, feedId: toHex(terms.feedId) }),
             }).then((r) => r.json()).catch(() => null);
             if (!res?.ok || !res.priceAccount) {
               return {
@@ -230,7 +232,7 @@ export function useSolanaStake() {
         setStep("");
       }
     },
-    [address, canSign, connection, sendSigned],
+    [address, auth, canSign, connection, sendSigned],
   );
 
   const claim = useCallback(

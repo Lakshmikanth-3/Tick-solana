@@ -16,6 +16,8 @@
 import { Connection, Keypair, LAMPORTS_PER_SOL, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { getAccount, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
 import { readFileSync } from "node:fs";
+import { ed25519 } from "@noble/curves/ed25519";
+import { guestMessage } from "../lib/guestMessage.js";
 
 // Env must be in place BEFORE lib/solana/program is evaluated: it reads the mint at import time.
 for (const line of (() => { try { return readFileSync(".env.local", "utf8").split("\n"); } catch { return []; } })()) {
@@ -89,7 +91,11 @@ async function main() {
     if (age > RULES.acceptMarginSeconds) {
       log(`  sponsored SOL/USD price is ${Number.isFinite(age) ? age + "s" : "missing"} old -> POST /api/solana/price`);
       const t0 = Date.now();
-      const r = await post("/api/solana/price", { feedId: SOL_USD });
+      // Price posting needs proof of a wallet: the staking wallet signs the same message a guest does.
+      const address = who.publicKey.toBase58();
+      const message = guestMessage("price", address, Math.floor(Date.now() / 1000));
+      const signature = Buffer.from(ed25519.sign(new TextEncoder().encode(message), who.secretKey.slice(0, 32))).toString("base64");
+      const r = await post("/api/solana/price", { address, guest: { message, signature }, feedId: SOL_USD });
       if (r.status !== 200 || !r.json.priceAccount) throw new Error(`price post failed: ${r.status} ${JSON.stringify(r.json)}`);
       log(`  posted in ${((Date.now() - t0) / 1000).toFixed(1)}s ->`, r.json.priceAccount);
       priceUpdate = new (await import("@solana/web3.js")).PublicKey(r.json.priceAccount as string);

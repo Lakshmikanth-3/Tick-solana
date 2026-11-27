@@ -5,7 +5,7 @@
  * message so a signature made to claim starting tokens cannot be replayed to ask for demo liquidity,
  * and the timestamp makes it expire.
  */
-export type GuestPurpose = "fund" | "counter";
+export type GuestPurpose = "fund" | "counter" | "price";
 
 export const GUEST_PROOF_MAX_AGE_S = 300;
 

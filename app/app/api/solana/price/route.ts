@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { authorizeWallet, guestAllowance, type AuthBody } from "@/lib/server/auth";
 import { postPriceUpdate, treasury } from "@/lib/server/postPrice";
 
 /**
@@ -9,16 +10,27 @@ import { postPriceUpdate, treasury } from "@/lib/server/postPrice";
  *
  * The posted account is ephemeral in intent: the caller gets back an address that is only good for
  * the stake it is about to make.
+ *
+ * Every post spends the treasury's SOL, so the caller has to prove they hold a wallet
+ * (lib/server/auth), and guests have an hourly allowance.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const GUEST_POSTS_PER_HOUR = 120;
 
 export async function POST(req: Request) {
   const payer = treasury();
   if (!payer) return NextResponse.json({ error: "Solana posting is not configured." }, { status: 503 });
 
-  let body: { feedId?: string };
+  let body: AuthBody & { feedId?: string };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Bad request." }, { status: 400 }); }
+
+  const auth = await authorizeWallet(body, "price");
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  if (auth.kind === "guest" && !guestAllowance(req, "price", GUEST_POSTS_PER_HOUR)) {
+    return NextResponse.json({ error: "Price posting is rate limited for guests. Try again later." }, { status: 429 });
+  }
   const feedId = body.feedId?.replace(/^0x/, "");
   if (!feedId || !/^[0-9a-f]{64}$/i.test(feedId)) {
     return NextResponse.json({ error: "Not a feed id." }, { status: 400 });
