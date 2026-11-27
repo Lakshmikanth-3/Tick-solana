@@ -1,4 +1,3 @@
-import { writeSync as __w } from "node:fs";
 /**
  * Tests for the Tick program, run against the EXACT bytecode deployed on devnet.
  *
@@ -35,9 +34,7 @@ const CLOSE = NOW + 30;
 const mintAuthority = Keypair.generate();
 const MINT = Keypair.generate().publicKey;
 process.env.NEXT_PUBLIC_SOLANA_MINT = MINT.toBase58();
-__w(2, "STEP before-client " + "" + "\n");
 const P = await import("../../app/lib/solana/program.ts");
-__w(2, "STEP client-ok " + "" + "\n");
 
 /* ------------------------------------------------------------------ byte packing */
 
@@ -79,22 +76,15 @@ const terms = (o: Partial<{ strike: bigint; closesAt: number }> = {}) => ({
 });
 
 function world() {
-  __w(2, "STEP world " + "" + "\n");
   const svm = new LiteSVM();
-  __w(2, "STEP new-ok " + "" + "\n");
   svm.addProgramFromFile(PROGRAM_ID, FIXTURE);
-  __w(2, "STEP program-ok " + "" + "\n");
   setTime(svm, NOW);
-  __w(2, "STEP time-ok " + "" + "\n");
   svm.setAccount(MINT, account(mintData(), TOKEN_PROGRAM));
-  __w(2, "STEP mint-ok " + "" + "\n");
   const people = { alice: Keypair.generate(), bob: Keypair.generate(), carol: Keypair.generate(), settler: Keypair.generate() };
   for (const k of Object.values(people)) {
     svm.airdrop(k.publicKey, 10_000_000_000n);
-    __w(2, "STEP airdrop-ok " + "" + "\n");
     svm.setAccount(pk(P.tokenAccount(k.publicKey)), account(tokenData(k.publicKey, 100_000_000n), TOKEN_PROGRAM));
   }
-  __w(2, "STEP accounts-ok " + "" + "\n");
   return { svm, ...people };
 }
 
@@ -125,9 +115,7 @@ function send(svm: LiteSVM, signer: Keypair, ...ixs: Parameters<typeof local>[0]
   tx.feePayer = signer.publicKey;
   tx.add(...ixs.map(local));
   tx.sign(signer);
-  __w(2, "STEP signed " + tx.serialize().length + " legacy=" + (tx instanceof Transaction) + "\n");
   const result = svm.sendTransaction(tx);
-  __w(2, "STEP sent " + "" + "\n");
   svm.expireBlockhash(); // an identical transaction later must not be rejected as a duplicate
   return result;
 }

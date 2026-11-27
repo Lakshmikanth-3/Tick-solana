@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       # The tests import the app's instruction builders, so the app's dependencies come first.
       # Not `npm ci`: the dependency overrides leave the lockfile out of step with what npm computes.
       # The second command removes an old rpc-websockets that breaks @solana/web3.js if nested there.
@@ -25,7 +25,6 @@ jobs:
       - run: |
           set -o pipefail
           npm test 2>&1 | tee test.log || {
-            echo "::error::TRACE%0A$(grep -o 'STEP.*' test.log | tail -25 | cut -c1-160 | awk '{printf "%s%%0A", $0}')"
             echo "::error::$(grep -vE '^s*$' test.log | head -45 | sed 's/%/%25/g' | awk '{printf "%s%%0A", substr($0,1,220)}')"
             exit 1
           }
