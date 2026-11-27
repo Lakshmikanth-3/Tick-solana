@@ -21,5 +21,11 @@ jobs:
         working-directory: app
       - run: npm install
         working-directory: solana/tests
-      - run: npm test
+      # Failures are repeated as annotations, so they can be read from the run summary.
+      - run: |
+          set -o pipefail
+          npm test 2>&1 | tee test.log || {
+            grep -E "not ok|Error|error|expected|actual" test.log | head -9 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
         working-directory: solana/tests
