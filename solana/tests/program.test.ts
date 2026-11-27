@@ -28,8 +28,7 @@ type Keypair = Web3.Keypair;
 type PublicKey = Web3.PublicKey;
 type TransactionInstruction = Web3.TransactionInstruction;
 
-__w(2,"STEP imports ok
-");
+__w(2,"STEP imports ok\n");
 const PROGRAM_ID = new PublicKey("5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v");
 const PYTH_RECEIVER = new PublicKey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
 const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
@@ -47,11 +46,9 @@ const CLOSE = NOW + 30;
 const mintAuthority = Keypair.generate();
 const MINT = Keypair.generate().publicKey;
 process.env.NEXT_PUBLIC_SOLANA_MINT = MINT.toBase58();
-__w(2,"STEP before client
-");
+__w(2,"STEP before client\n");
 const P = await import("../../app/lib/solana/program.ts");
-__w(2,"STEP client ok
-");
+__w(2,"STEP client ok\n");
 
 /* ------------------------------------------------------------------ byte packing */
 
@@ -93,21 +90,16 @@ const terms = (o: Partial<{ strike: bigint; closesAt: number }> = {}) => ({
 });
 
 function world() {
-  __w(2,"STEP world
-"); const svm = new LiteSVM(); __w(2,"STEP new ok
-");
+  __w(2,"STEP world\n"); const svm = new LiteSVM(); __w(2,"STEP new ok\n");
   svm.addProgramFromFile(PROGRAM_ID, FIXTURE);
-  __w(2,"STEP program ok
-"); setTime(svm, NOW); __w(2,"STEP time ok
-");
+  __w(2,"STEP program ok\n"); setTime(svm, NOW); __w(2,"STEP time ok\n");
   svm.setAccount(MINT, account(mintData(), TOKEN_PROGRAM));
   const people = { alice: Keypair.generate(), bob: Keypair.generate(), carol: Keypair.generate(), settler: Keypair.generate() };
   for (const k of Object.values(people)) {
     svm.airdrop(k.publicKey, 10_000_000_000n);
     svm.setAccount(pk(P.tokenAccount(k.publicKey)), account(tokenData(k.publicKey, 100_000_000n), TOKEN_PROGRAM));
   }
-  __w(2,"STEP accounts ok
-"); return { svm, ...people };
+  __w(2,"STEP accounts ok\n"); return { svm, ...people };
 }
 
 function setTime(svm: LiteSVM, unix: number) {
@@ -133,15 +125,11 @@ const local = (ix: { programId: { toBase58(): string }; keys: { pubkey: { toBase
 
 function send(svm: LiteSVM, signer: Keypair, ...ixs: Parameters<typeof local>[0][]) {
   const tx = new Transaction();
-  __w(2,"STEP send
-"); tx.recentBlockhash = svm.latestBlockhash(); __w(2,"STEP blockhash "+tx.recentBlockhash+"
-");
+  __w(2,"STEP send\n"); tx.recentBlockhash = svm.latestBlockhash(); __w(2,"STEP blockhash "+tx.recentBlockhash+"\n");
   tx.feePayer = signer.publicKey;
   tx.add(...ixs.map(local));
-  tx.sign(signer); __w(2,"STEP signed "+tx.serialize().length+" legacy "+(tx instanceof Transaction)+"
-");
-  const result = svm.sendTransaction(tx); __w(2,"STEP sent
-");
+  tx.sign(signer); __w(2,"STEP signed "+tx.serialize().length+" legacy "+(tx instanceof Transaction)+"\n");
+  const result = svm.sendTransaction(tx); __w(2,"STEP sent\n");
   svm.expireBlockhash(); // an identical transaction later must not be rejected as a duplicate
   return result;
 }
