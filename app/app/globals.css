@@ -1416,7 +1416,7 @@ h2 { font-weight: 450; letter-spacing: -.055em; line-height: 1.08; }
 /* Both sides stay fully solid; selection is shown by the ring alone. */
 .terminal-shell .side-picker button, .terminal-shell .side-picker button:hover { opacity: 1; }
 
-/* ---- account pages (portfolio, fund) ---- */
+/* ---- account pages (portfolio) ---- */
 .terminal-shell .terminal-header { grid-template-columns: auto auto 1fr auto auto auto; }
 .terminal-nav { display: flex; gap: 4px; justify-self: end; }
 .terminal-nav a { padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--t-dim); }
@@ -1466,19 +1466,6 @@ h2 { font-weight: 450; letter-spacing: -.055em; line-height: 1.08; }
 .stake-row.tone-refunded .pill { background: #d9a441; color: #1a1405; }
 .stake-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .stake-actions a { color: var(--t-dim); display: grid; place-items: center; }
-.fund-card { margin-top: 24px; padding: 20px; border: 1px solid var(--t-line); border-radius: 14px; background: var(--t-surface); }
-.fund-label { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--t-dim); }
-.fund-address { margin-top: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.fund-address code { flex: 1 1 320px; font: 500 15px var(--font-geist-mono), monospace; word-break: break-all; }
-.fund-hint { margin-top: 12px; font-size: 12px; color: var(--t-dim); }
-.fund-hint a { text-decoration: underline; }
-.fund-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.fund-option { padding: 18px; border: 1px solid var(--t-line); border-radius: 12px; background: var(--t-surface); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-.fund-option h2 { font-size: 15px; font-weight: 600; }
-.fund-option p { font-size: 13px; color: var(--t-dim); }
-.fund-option.is-muted { opacity: .65; }
-.fund-token { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; font-size: 11px; color: var(--t-dim); }
-.fund-token code { font: 11px var(--font-geist-mono), monospace; color: var(--t-ink); word-break: break-all; }
 .dock-all { display: block; padding: 10px 14px; border-top: 1px solid var(--t-line); font-size: 12px; font-weight: 600; text-align: center; }
 @media (max-width: 760px) {
   .terminal-shell .terminal-header { grid-template-columns: auto 1fr auto auto; }
@@ -1953,16 +1940,6 @@ button.confirm-skip { background: none; border: 0; padding: 4px 0 0; cursor: poi
 .amount-custom input { width: 56px; border: 0; outline: 0; background: transparent; color: var(--t-ink); font: inherit; }
 .amount-picker.is-compact { margin-top: 8px; }
 
-/* Fund page: one balance and the gas tank. */
-.fund-balances .stat small { font: 12px var(--font-geist-mono), monospace; color: var(--t-dim); }
-.fund-gas-head { display: flex; gap: 12px; align-items: flex-start; }
-.fund-gas-head > svg { font-size: 22px; flex: none; margin-top: 2px; }
-.fund-gas-head h2 { margin: 0 0 4px; font-size: 16px; }
-.fund-gas-head p { margin: 0; color: var(--t-dim); font-size: 13px; }
-.fund-gas-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 8px; }
-.fund-gas-row .match-amounts { margin-top: 0; }
-.fund-quote { margin: 0 0 12px; font-size: 13px; color: var(--t-dim); }
-.fund-quote strong { color: var(--t-ink); font-family: var(--font-geist-mono), monospace; }
 
 /* News: live marker, new-arrival flag, and the standalone card used on sports pages. */
 .news-live { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font: 10px var(--font-geist-mono), monospace; color: var(--t-dim); text-transform: uppercase; letter-spacing: .06em; }
@@ -2026,7 +2003,6 @@ button.confirm-skip { background: none; border: 0; padding: 4px 0 0; cursor: poi
   .tv-frames { flex-wrap: wrap; row-gap: 4px; }
   .terminal-shell .terminal-toolbar { padding: 12px 14px; row-gap: 8px; }
   .term-durations { width: 100%; }
-  .fund-gas-row { gap: 10px; }
   .amount-picker { gap: 5px; }
   .amount-custom input { width: 48px; }
   .match-side-col > .news-panel.is-panel .news-list { max-height: 220px; }
@@ -2156,9 +2132,6 @@ button.confirm-skip { background: none; border: 0; padding: 4px 0 0; cursor: poi
 .asset-select.is-static:hover { background: inherit; }
 
 /* ---- Withdraw: paste an address, set an amount, review, confirm. */
-.fund-withdraw { display: flex; flex-direction: column; gap: 14px; }
-.fund-withdraw header h2 { font-size: 18px; letter-spacing: -.02em; }
-.fund-withdraw header p { margin-top: 4px; color: var(--t-dim); font-size: 13px; }
 .wd-field { display: flex; flex-direction: column; gap: 6px; }
 .wd-field > span { font: 600 10px var(--font-geist-mono), monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--t-dim); }
 .wd-input, .wd-amount { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--t-line); border-radius: 10px; background: var(--t-bg, transparent); color: var(--t-ink); font: 14px var(--font-geist-mono), monospace; transition: border-color .2s; }
@@ -2350,8 +2323,6 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 
 /* Volume: the lower bars, named. The plot is the chart; the label floats on the volume pane. */
 .tv-plot { position: absolute; inset: 0; }
-.tv-volume-label { position: absolute; left: 10px; z-index: 3; pointer-events: none; font: 600 10px var(--font-geist-mono), monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--t-dim); }
-.tv-volume-label small { margin-left: 6px; font-weight: 400; letter-spacing: .03em; text-transform: none; opacity: .75; }
 
 @media (max-width: 980px) {
   /* The page scrolls, instead of squeezing everything into one screen. The chart gets a real
@@ -2427,10 +2398,6 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 .ob-skip { align-self: center; margin-top: 12px; border: 0; background: none; color: var(--a-dim); font-size: 12px; cursor: pointer; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .ob-body { animation: none; } }
 
-/* The gas tank, as a tank rather than a token balance. */
-.gas-meter { height: 10px; margin: 2px 0 12px; border-radius: 999px; background: var(--t-line); overflow: hidden; }
-.gas-meter i { display: block; height: 100%; border-radius: 999px; background: var(--yes); transition: width .4s ease; }
-.gas-meter i.is-low { background: #e0803f; }
 
 /* The terminal's flat header: the capsule rules above skip it, so only the parts styled for
    a black ground need putting back on the page's own surface. */
