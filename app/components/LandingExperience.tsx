@@ -126,7 +126,7 @@ export function LandingExperience() {
 
         <section className="landing-why" id="why">
           <motion.div className="landing-section-head" initial={reduceMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }}>
-            <p>Why Tick</p><h2>Trading is better when your friends are keeping score.</h2>
+            <p>Why Tick</p><h2>No house. No order book. Just two pools.</h2>
           </motion.div>
           <ol className="steps">
             {STEPS.map((step, index) => (
@@ -149,7 +149,7 @@ export function LandingExperience() {
             ))}
           </ol>
           <div className="steps-cta">
-            <p>No application. No minimum. Bring whoever you like.</p>
+            <p>No sign-up needed. Stakes start at 0.10 tUSD.</p>
             <Cta signedIn={signedIn} className="landing-primary">Start trading</Cta>
           </div>
         </section>
