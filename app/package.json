@@ -7,13 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "keeper": "tsx scripts/keeper.ts",
-    "e2e": "tsx scripts/pyth-e2e.ts",
-    "settler": "tsx scripts/settler.ts",
-    "latency": "tsx scripts/measure-latency.ts",
-    "dev:all": "concurrently -n web,keeper -c cyan,magenta \"next dev\" \"tsx scripts/keeper.ts 'BTC/USD,ETH/USD,SOL/USD' 4\"",
-    "wallets": "tsx scripts/privy-wallets.ts",
-    "mcp": "tsx mcp/server.ts"
+    "test": "node --test --test-concurrency=1 e2e/api.test.mjs e2e/pages.test.mjs",
+    "test:guest": "node --test e2e/guest.test.mjs",
+    "e2e:chain": "tsx scripts/e2e-live.ts && tsx scripts/e2e-guest.ts && tsx scripts/e2e-byte.ts"
   },
   "dependencies": {
     "@noble/curves": "1.9.1",
@@ -36,15 +32,12 @@
     "sharp": "0.35.5"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "concurrently": "^10.0.5",
     "eslint": "^9",
     "eslint-config-next": "16.3.8",
-    "playwright": "^1.64.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",
