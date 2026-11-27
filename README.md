@@ -342,7 +342,7 @@ Of the app:
 
 ## Provenance
 
-Built by a four-person team; the original Tick was written by Khalid as an EVM contract and ported to
+Submitted solo by Lakshmikanth S. The original Tick was written by Khalid as an EVM contract and ported to
 Solana in October 2026 (`deployed.json`: devnet, 2026-10-14).
 
 - **October 2026, before this hackathon:** the Anchor program, the Pyth reader, and the market

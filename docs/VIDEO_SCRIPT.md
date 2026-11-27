@@ -9,7 +9,7 @@ practice round first and cut the waiting in the edit.
 | Time | On screen | Say |
 |---|---|---|
 | 0:00–0:25 | Landing page | "Will SOL be higher than this when the window closes? Make the call, then check the result yourself. With Tick, a Solana program holds the stakes and a Pyth price decides." |
-| 0:25–0:40 | Two guest windows | "No sign-up. These are devnet wallets with test tokens, both run by us for this demo." |
+| 0:25–0:40 | Two guest windows | "No sign-up. These are devnet wallets with test tokens, both run by me for this demo." |
 | 0:40–1:00 | Stake Above in one, Below in the other | "Same market, opposite sides. Our labelled demo wallet may join too, and you'll see it." |
 | 1:00–1:15 | Countdown and result | "The winning side takes the losing pool, minus a 2% fee." |
 | 1:15–2:05 | Proof page and one Explorer link, slowly | "Here is the settlement price. Here is the payout calculation. Here is the transaction on Solana. Check it yourself." |
