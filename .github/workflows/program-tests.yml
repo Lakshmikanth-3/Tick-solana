@@ -1,0 +1,23 @@
+name: Program tests
+
+# Runs the LiteSVM tests against the bytecode deployed on devnet (solana/tests/fixtures/tick.so),
+# building every instruction with the web app's own client code.
+on:
+  push:
+  pull_request:
+
+jobs:
+  litesvm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The tests import the app's instruction builders, so the app's dependencies come first.
+      - run: npm ci
+        working-directory: app
+      - run: npm install
+        working-directory: solana/tests
+      - run: npm test
+        working-directory: solana/tests
