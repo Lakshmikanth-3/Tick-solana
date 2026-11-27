@@ -21,10 +21,6 @@ jobs:
         working-directory: app
       - run: npm install
         working-directory: solana/tests
-      - run: |
-          out=$(npx tsx smoke.ts 2>&1); code=$?
-          echo "::error::smoke exit $code%0A$(echo "$out" | head -30 | cut -c1-200 | sed "s/%/%25/g" | awk '{printf "%s%%0A", $0}')"
-        working-directory: solana/tests
       # Failures are repeated as annotations, so they can be read from the run summary.
       - run: |
           set -o pipefail

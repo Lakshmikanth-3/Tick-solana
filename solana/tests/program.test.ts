@@ -15,7 +15,17 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { LiteSVM, FailedTransactionMetadata, type TransactionMetadata } from "litesvm";
-import { Keypair, PublicKey, Transaction, TransactionInstruction, SystemProgram } from "@solana/web3.js";
+import { createRequire } from "node:module";
+import type * as Web3 from "@solana/web3.js";
+
+// Loaded through require so this file gets the same copy of web3.js as LiteSVM, which is CommonJS.
+// With an ESM import its `instanceof Transaction` check fails, it reads a legacy transaction as a
+// versioned one, and the native code crashes with std::bad_alloc.
+const { Keypair, PublicKey, Transaction, TransactionInstruction, SystemProgram } =
+  createRequire(import.meta.url)("@solana/web3.js") as typeof Web3;
+type Keypair = Web3.Keypair;
+type PublicKey = Web3.PublicKey;
+type TransactionInstruction = Web3.TransactionInstruction;
 
 const PROGRAM_ID = new PublicKey("5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v");
 const PYTH_RECEIVER = new PublicKey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
