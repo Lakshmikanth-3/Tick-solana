@@ -1453,7 +1453,7 @@ h2 { font-weight: 450; letter-spacing: -.055em; line-height: 1.08; }
 .filter-row button em { font: 11px var(--font-geist-mono), monospace; font-style: normal; padding: 1px 6px; border-radius: 99px; background: var(--t-line); }
 .filter-row button.is-active { color: var(--t-ink); border-bottom-color: var(--t-ink); }
 .stake-table { margin-top: 4px; }
-.stake-head, .stake-row { display: grid; grid-template-columns: 1.4fr .7fr 1fr 1fr .7fr 1.2fr 1.1fr; gap: 12px; align-items: center; padding: 13px 4px; border-bottom: 1px solid var(--t-line); font-size: 13px; }
+.stake-head, .stake-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1.2fr) minmax(0, 1.1fr); gap: 12px; align-items: center; padding: 13px 4px; border-bottom: 1px solid var(--t-line); font-size: 13px; }
 .stake-head { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--t-dim); }
 .stake-market { display: flex; flex-direction: column; gap: 2px; }
 .stake-market small { color: var(--t-dim); font-size: 11px; }
@@ -2371,12 +2371,12 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 
   /* The controls above the chart: the asset, the price and the status on one row, and the
      window lengths on a row of their own that scrolls sideways instead of wrapping. */
-  .terminal-shell .terminal-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 10px; min-height: 0; padding: 10px 14px; }
+  .terminal-shell .terminal-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; min-height: 0; padding: 10px 14px; }
   .terminal-toolbar .asset-select { grid-area: 1 / 1; min-width: 0; padding: 6px 10px 6px 6px; }
   .terminal-toolbar .terminal-price { grid-area: 1 / 2; margin: 0; }
   .terminal-toolbar .terminal-price strong { font-size: 24px; }
-  .terminal-toolbar .cutoff-chip { grid-area: 1 / 3; }
-  .terminal-toolbar .term-durations { grid-area: 2 / 1 / 3 / 4; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .terminal-toolbar .cutoff-chip { grid-area: 2 / 1 / 3 / 3; justify-self: start; }
+  .terminal-toolbar .term-durations { grid-area: 3 / 1 / 4 / 3; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
   .terminal-toolbar .term-durations::-webkit-scrollbar { display: none; }
   .terminal-toolbar .term-durations button { flex: 0 0 auto; }
   .terminal-shell .terminal-footer { flex-wrap: wrap; }
@@ -2504,7 +2504,7 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 
 .share-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .share-actions a, .share-actions button { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px; border-radius: 999px; font: 600 13px var(--font-geist-sans), sans-serif; cursor: pointer; }
-.share-x { background: #0c0e0a; color: #eef1e6; border: 0; }
+.share-actions a.share-x { background: #0c0e0a; color: #eef1e6; border: 0; }
 .share-copy { background: transparent; color: inherit; border: 1px solid currentColor; }
 .share-actions.is-compact a, .share-actions.is-compact button { min-height: 36px; padding: 0 13px; font-size: 12px; }
 
@@ -3232,7 +3232,7 @@ button.landing-nav-cta { font-size: 13px; }
 
 /* The freshness note. It used to be a title attribute, which meant a trader saw a stale age and
    no reason for it — the mechanism working read as a broken feed. */
-.cutoff-note { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .05); color: rgba(238, 241, 230, .68); font: 400 11.5px/1.5 var(--font-geist-sans), sans-serif; }
+.cutoff-note { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--t-line); color: var(--t-dim); font: 400 11.5px/1.5 var(--font-geist-sans), sans-serif; }
 
 /* A refusal must not look like a confirmation. The toast used to draw a green tick for every
    message, including "No RPC configuration found", so a failed stake read as a successful one. */
