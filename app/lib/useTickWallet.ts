@@ -9,10 +9,9 @@ import { endGuest } from "@/lib/guest";
 /**
  * The one wallet the app has: a Privy embedded Solana wallet.
  *
- * This used to span two chains and hand back an EVM signer alongside an address. Tick runs
- * on Solana only now, so signing lives in `lib/solana/useSolanaStake` where the connection and the
- * program live with it, and this is reduced to what the chrome actually needs: who is signed in,
- * whether a wallet exists yet, and how to start a sign-in.
+ * Signing lives in `lib/solana/useSolanaStake`, where the connection and the program live with it, so
+ * this is only what the chrome needs: who is signed in, whether a wallet exists yet, and how to
+ * start a sign-in.
  */
 /**
  * `loading` is Privy restoring a session it already has. It is not the same as signed out: treating

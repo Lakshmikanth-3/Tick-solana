@@ -8,7 +8,7 @@ import { Keypair, PublicKey } from "@solana/web3.js";
 import { writeFileSync, existsSync, readFileSync } from "fs";
 import { priceUpdateData, accountJson } from "./pythaccount";
 
-/** Pyth's BTC/USD feed id, the same one the EVM app uses. */
+/** Pyth's BTC/USD feed id, as the web app uses it. */
 export const FEED_ID = Buffer.from(
   "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
   "hex",

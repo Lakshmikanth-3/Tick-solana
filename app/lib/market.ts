@@ -3,7 +3,7 @@
  *
  * These numbers are the program's, repeated here so the UI can draw a market without a round trip.
  * Anything that disagrees with `solana/programs/tick/src/lib.rs` is a bug in this file. It replaces
- * the old `lib/chain/config.ts`, which read the same constants out of an EVM deployment manifest.
+ * the program.
  */
 import { RULES } from "@/lib/solana/program";
 import type { FeedSpec } from "@/lib/pyth";

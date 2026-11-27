@@ -7,14 +7,8 @@
  * Hermes has required a bearer token since 2026-08-26 and answers 401 without one.
  * Verified working against both hosts below.
  *
- * WHY A PULL ORACLE CHANGES THE ARCHITECTURE. Pyth stores a price on chain only when
- * someone submits a signed update. Nobody does that routinely for every feed on devnet, so the
- * stored BTC price was ~7 hours old and AAPL ~137 days old when measured. A keeper
- * therefore refreshes the feed, and — critically — refreshes it in a DIFFERENT BLOCK
- * from the stakes that read it. Refreshing writes Pyth's price slot; a stake in the same
- * block reads what the refresh wrote, which is a read-after-write conflict and
- * re-executes. Measured at 5 conflicts in test/Concurrency.t.sol. That is the whole
- * reason Tick reads the price rather than updating it on the staking path.
+ * Pyth is a pull oracle: a price is stored on chain only when someone posts a signed update, so the
+ * app posts one itself when the sponsored devnet account has gone stale (lib/server/postPrice).
  */
 
 export const HERMES_HOSTS = [
@@ -152,72 +146,13 @@ export async function fetchPriceUpdate(feedIds: readonly string[]): Promise<Pric
 }
 
 /**
- * The signed update that settles a market: the FIRST price Pyth published at or after the
- * close. Tick.settleWithUpdate has Pyth verify prevPublishTime < closesAt <= publishTime
- * <= closesAt + tolerance, so there is exactly one acceptable price per close and a
- * settler cannot choose among the many ticks in the window.
- *
- * Tries successive seconds because a feed may have no update in exactly the close second.
- * Hermes answers with the latest update at or before the timestamp asked for, so the
- * update to take is the first one whose own predecessor is still before the close.
- */
-export async function fetchUpdateForWindow(
-  feedId: string,
-  closesAt: number,
-  toleranceSeconds: number
-): Promise<{ updateData: `0x${string}`[]; publishTime: number; prevPublishTime: number; price: bigint; expo: number }> {
-  const key = apiKey();
-  const failures: string[] = [];
-  for (let offset = 0; offset <= Math.min(toleranceSeconds, 6); offset++) {
-    const ts = closesAt + offset;
-    for (const host of HERMES_HOSTS) {
-      try {
-        const res = await fetch(
-          `${host}/v2/updates/price/${ts}?ids[]=${feedId}&encoding=hex&parsed=true`,
-          { headers: { Authorization: `Bearer ${key}` }, cache: "no-store" }
-        );
-        if (!res.ok) {
-          failures.push(`${host}@${ts} -> HTTP ${res.status}`);
-          continue;
-        }
-        const body = (await res.json()) as {
-          binary: { data: string[] };
-          parsed: { price: { price: string; expo: number; publish_time: number }; metadata?: { prev_publish_time?: number } }[];
-        };
-        const publishTime = body.parsed?.[0]?.price.publish_time;
-        const prev = body.parsed?.[0]?.metadata?.prev_publish_time;
-        // Not yet at the close: try the next second.
-        if (publishTime === undefined || publishTime < closesAt) break;
-        // Past the first update: an earlier one at/after the close exists, which is the
-        // only one the contract will take. Asking for a later second cannot fix that.
-        if (prev === undefined || prev >= closesAt) {
-          failures.push(`${host}@${ts} -> publish ${publishTime} is not the first update after the close`);
-          break;
-        }
-        return {
-          updateData: body.binary.data.map((h) => (h.startsWith("0x") ? h : `0x${h}`) as `0x${string}`),
-          publishTime,
-          prevPublishTime: prev,
-          price: BigInt(body.parsed[0].price.price),
-          expo: body.parsed[0].price.expo,
-        };
-      } catch (e) {
-        failures.push(`${host}@${ts} -> ${(e as Error).message}`);
-      }
-    }
-  }
-  throw new Error(`no Hermes update inside the settlement window: ${failures.slice(0, 3).join("; ")}`);
-}
-
-/**
  * The signed update for the second `at`: Hermes answers with the latest update at or before it.
  *
  * This is what a Solana settlement wants. The program accepts any update published within its
  * tolerance of the close, so "the price at the close" is the faithful choice, and it keeps working
  * however late the settler runs — a latest-price fetch only satisfies the tolerance if settlement
  * happens within about twenty seconds of the close, which a cold start or a closed tab does not
- * guarantee. (`fetchUpdateForWindow` is stricter than the program needs: it encodes the EVM
- * contract's "first update after the close" rule.)
+ * guarantee.
  */
 export async function fetchUpdateAt(
   feedId: string,

@@ -14,8 +14,8 @@ settlement that pays the caller half the fee up to 2 tUSD.
 
 ## Why the account layout looks like this
 
-An EVM version of this contract has to shard its pools so that two people staking the same window do
-not write the same storage slot. On Solana that sharding is unnecessary: each trader's stake lives in its own
+Two people staking the same window do not need to write the same account, so no pool sharding is
+needed: each trader's stake lives in its own
 `Position` PDA, seeded by `(market, owner)`, so the only shared writes in a window are the two pool
 counters on the market account. At the close of a window the settles and claims fan out across one
 account per trader, which is the parallelism the whole 30-second idea depends on.

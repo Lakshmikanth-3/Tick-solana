@@ -14,7 +14,7 @@ export type StakeMode = "tap" | "confirm" | "slide";
 export interface Settings {
   /** How a tap on a side becomes a stake. */
   stakeMode: StakeMode;
-  /** USDC pre-filled in every stake form. */
+  /** tUSD pre-filled in every stake form. */
   defaultAmount: number;
   /** Window the terminal opens on, in seconds. */
   defaultWindow: number;

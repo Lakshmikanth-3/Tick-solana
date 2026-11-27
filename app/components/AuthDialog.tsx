@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLoginWithEmail, useLoginWithOAuth, useLoginWithPasskey, usePrivy, useSignupWithPasskey } from "@privy-io/react-auth";
-// Solana wallets, not the root hooks: those list EVM wallets, so a signed-in Solana trader would look
-// walletless the moment the dashboard stopped creating a pointless EVM wallet alongside.
+// The Solana wallet hooks, not the root ones, so a signed-in trader's wallet is always found.
 import { useCreateWallet, useWallets } from "@privy-io/react-auth/solana";
 import { ArrowLeft, EnvelopeSimple, Fingerprint, GoogleLogo, Lightning, Wallet, X, XLogo } from "@phosphor-icons/react";
 import { lockScroll } from "@/lib/scrollLock";

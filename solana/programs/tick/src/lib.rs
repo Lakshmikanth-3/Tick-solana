@@ -12,8 +12,7 @@
 //! - **Fresh-price cutoff.** A stake is only accepted while the posted price is within 10 seconds
 //!   of fresh. That is the residual latency-arbitrage window, on screen rather than hidden.
 //!
-//! What changes on Solana is the contention story. The EVM version shards its pools 64 ways so
-//! stakers do not write the same slot. Here each staker writes their own `Position` PDA and the
+//! Why the accounts are laid out this way: each staker writes their own `Position` PDA and the
 //! market's two pool counters, so the close-of-window burst of settles and claims touches a
 //! different account per trader and runs in parallel without any sharding of our own.
 
@@ -51,8 +50,7 @@ pub mod tick {
         require!(now < args.closes_at, TickError::WindowClosed);
 
         // The posted price must be fresh, or the taker is calling a number everyone else has
-        // already seen move. Same cutoff as the EVM contract, and it is the stake that is
-        // refused, never the settlement.
+        // already seen move. It is the stake that is refused, never the settlement.
         let price = read_price(&ctx.accounts.price_update, &args.feed_id())?;
         require!(
             now - price.publish_time <= ACCEPT_MARGIN_SECONDS,
