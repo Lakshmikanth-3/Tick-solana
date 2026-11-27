@@ -304,7 +304,7 @@ export function MarketTerminal() {
               className={`cutoff-chip ${market.cutoffOpen ? "is-open" : "is-idle"}`}
               title={market.cutoffOpen
                 ? `The posted price is ${ageLabel}, inside the ${market.acceptMargin}s acceptance margin.`
-                : `The posted price is ${ageLabel}. A fresh one is posted in the same transaction as your stake.`}
+                : `The posted price is ${ageLabel}. A fresh one is posted just before your stake.`}
             >
               <span className="cutoff-indicator" />
               {market.cutoffOpen ? "Open" : "Price posts with your stake"}
@@ -313,7 +313,7 @@ export function MarketTerminal() {
           {!market.cutoffOpen && market.priceAge !== null && (
             <p className="cutoff-note">
               The on-chain price for {feed.symbol} is {ageLabel}, past the {market.acceptMargin}s
-              margin — so a fresh signed Pyth update is posted in the same transaction as your
+              margin — so a fresh signed Pyth update is posted just before your
               stake. Nothing is settled against a stale price.
             </p>
           )}
