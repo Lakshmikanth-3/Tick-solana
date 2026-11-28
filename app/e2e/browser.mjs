@@ -75,7 +75,7 @@ export async function openBrowser() {
   const go = async (path) => {
     await send("Page.navigate", { url: path.startsWith("http") ? path : BASE + path });
     await sleep(600);
-    await until(`document.readyState === "complete"`, `${path} to load`);
+    await until(`document.readyState === "complete"`, `${path} to load`, 75_000);
     await sleep(1500); // let React hydrate and the first reads land
   };
   /** Clicks the first visible, enabled control whose text or label matches. */

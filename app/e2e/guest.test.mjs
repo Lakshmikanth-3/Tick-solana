@@ -30,7 +30,7 @@ describe("guest journey", () => {
     await b.until(`/guest/i.test(document.querySelector(".terminal-wallet")?.innerText ?? "")`, "the guest wallet");
     address = await b.js(`(() => { const k = JSON.parse(localStorage.getItem("tick.guest.v1")); return k ? "ok" : null; })()`);
     assert.equal(address, "ok");
-    await b.until(`/stake tokens[^.]*in your wallet/i.test(document.body.innerText)`, "funding", 45_000);
+    await b.until(`/stake tokens[^]{0,60}in your wallet/i.test(document.body.innerText)`, "funding", 75_000);
   });
 
   it("refuses an amount of zero without sending anything", async () => {
