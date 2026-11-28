@@ -60,6 +60,7 @@ fact that every round is settled by a program on Solana that anyone can check.
       "win": { "path": "outcome", "equals": ["won"] },
       "score": { "path": "score", "label": "tUSD" }
     },
+    "bets": [{ "id": "wins", "type": "win" }],
     "watchUrl": "https://tick-solana.vercel.app/byte/watch/{{tickRun}}"
   }
 }
