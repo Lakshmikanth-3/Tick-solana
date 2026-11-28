@@ -37,8 +37,9 @@ export interface SolanaPosition {
 
 const KEY = "tick.solana.positions.v1";
 const MAX_KEPT = 300;
-/** Seconds after the close before the app asks its settler; matches the settle route's grace. */
-const SETTLE_AFTER_S = 3;
+/** Seconds after the close before the app asks its settler: one more than the settle route's grace,
+ *  so a browser clock slightly ahead of the server is not turned away. */
+const SETTLE_AFTER_S = 4;
 const keyOf = (p: { market: string; side: string }) => `${p.market}-${p.side}`;
 
 const load = (owner: string | null): SolanaPosition[] => {
@@ -121,15 +122,17 @@ export function useSolanaPositions(owner: string | null) {
     if (at < (nudged.current.get(r.market) ?? 0)) return;
     // Held off while this request runs. Anything short of success is asked again in a few seconds.
     nudged.current.set(r.market, at + 30_000);
-    const retrySoon = () => { nudged.current.set(r.market, Date.now() + 5_000); };
+    const retryIn = (ms: number) => { nudged.current.set(r.market, Date.now() + ms); };
+    const retrySoon = () => retryIn(5_000);
     void fetch("/api/solana/settle", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ feedId: r.feedIdHex, strike: r.strike, expo: r.expo, closesAt: r.closesAt }),
     })
       .then(async (res) => {
-        const body = (await res.json().catch(() => null)) as { ok?: boolean } | null;
-        if (!res.ok || !body?.ok) retrySoon();
+        const body = (await res.json().catch(() => null)) as { ok?: boolean; waiting?: boolean } | null;
+        if (body?.waiting) retryIn(1_000);
+        else if (!res.ok || !body?.ok) retrySoon();
       })
       .catch(retrySoon);
   }, []);
