@@ -1,11 +1,22 @@
 # Tick
 
-**A thirty-second prediction market, settled on Solana.**
+**Checking SOL's price? Turn your hunch into a 30-second call, then verify the payout yourself on Solana.**
 
-Will SOL be above this price thirty seconds from now? Take a side from ten cents. The window closes,
-anyone can settle it, and the side that called it right splits the other side's stake. There is no
-order book and no market maker setting odds: the pools are the market, and the pools, the strike and
-the payout all live in one Anchor program.
+## In one minute
+
+- **The problem.** In quick price games you usually have to trust the operator's price and payout.
+- **What Tick does.** Call whether the price will finish above or below a strike when a short window
+  (30 seconds to 5 minutes) closes. Anyone can settle it, and the winning side splits the losing side's
+  pool, minus a 2% fee on that pool. There is no order book: the pools are the market, and the pools,
+  the strike and the payout all live in one Anchor program written in Rust.
+- **Who it is for.** Someone who wants a quick price call they can check.
+- **Why Solana.** Short windows need quick, low-cost transactions. Every result is on chain, so anyone
+  can check a payout independently instead of taking our word.
+- **Liquidity, honestly.** Users stake against each other. When someone stakes alone, a labelled demo
+  wallet takes the other side; it also plays opposite the AI-agent game. Real two-sided demand is not
+  yet proven.
+- **Status.** Devnet only, with test tokens. Much was built before the hackathon, starting from another
+  developer's original: see [Provenance](#provenance).
 
 | | |
 |---|---|
@@ -28,8 +39,9 @@ the payout all live in one Anchor program.
 | 4 | Tests against the deployed bytecode | [`solana/tests/program.test.ts`](solana/tests/program.test.ts) |
 | 5 | The client: instructions, PDAs, account decoding | [`app/lib/solana/program.ts`](app/lib/solana/program.ts) |
 | 6 | Public pages read straight from chain | [`app/lib/server/chain.ts`](app/lib/server/chain.ts) |
-| 7 | Limitations and the v2 plan | [Known limitations](#known-limitations), [`docs/V2_PROGRAM.md`](docs/V2_PROGRAM.md) |
-| 8 | What was built when | [Provenance](#provenance) |
+| 7 | Solana libraries and SDKs used | [Libraries](#solana-libraries-and-sdks-used) |
+| 8 | Limitations and the v2 plan | [Known limitations](#known-limitations), [`docs/V2_PROGRAM.md`](docs/V2_PROGRAM.md) |
+| 9 | What was built when | [Provenance](#provenance) |
 
 ---
 
@@ -47,8 +59,8 @@ the payout all live in one Anchor program.
 4. When the window closes, open the market's **Proof** page from your position. It shows every number
    with the on-chain account or transaction behind it.
 
-**Timing.** In one run on 28 November on devnet (four stakes): tap to confirmed 2.9–7.7s, window close
-to result 9.3–10.8s, close to winnings in the wallet 11.8–15.0s for the winners. The app claims
+**Timing.** In one run on 28 November on devnet (four stakes): tap to confirmed 2.4–5.8s, window close
+to result 8.1–12.0s, close to winnings in the wallet 10.6–12.1s for the winners. The app claims
 winnings and refunds for you, and takes no new stake in a window's last 15 seconds.
 
 ## Verify anything
@@ -249,32 +261,27 @@ npx tsx scripts/e2e-guest.ts   # a guest: funded, lone stake, demo liquidity, se
 
 ## Repository map
 
-```
-solana/              the on-chain half
-  programs/tick/     the Anchor program and its Pyth reader
-  tests/             LiteSVM tests against the deployed bytecode
-  idl/               the program's IDL
-  scripts/           deploy and local-validator scripts
-app/                 the Next.js app
-mobile/              an Android shell (Trusted Web Activity) around the hosted site
-docs/
-  V2_PROGRAM.md      the changes a v2 of the program should make, and why
-  VIDEO_SCRIPT.md    the demo video script
-  byte/              the agent game manifest
-  brand/             logo files
-```
-
-Inside `app/`:
+| Folder | What is in it |
+|---|---|
+| [`solana/`](solana) | **The on-chain program** (Rust, Anchor), its tests, IDL and deploy scripts |
+| [`app/`](app) | **The web app** (Next.js): pages, server routes and the Solana client |
+| [`docs/`](docs) | v2 program plan, demo video script, agent game document, logos |
+| [`mobile/`](mobile) | Source of an Android wrapper. Not built or submitted for this hackathon |
+| [`.github/`](.github/workflows) | Runs the program tests on every push |
 
 ```
-lib/solana/program.ts    instructions, PDAs and full account decoding, against web3.js directly
-lib/server/chain.ts      the public pages' reads: getProgramAccounts, no database
-lib/server/postPrice.ts  posting a Pyth update, latest or for a given second
-lib/server/auth.ts       Privy-token or guest-signature proof that a caller holds a wallet
-lib/guest.ts             guest wallets
-app/api/solana/          price posting, funding, demo liquidity and the fallback settler
-app/m, app/w             the proof and wallet pages; app/leaderboard
-e2e/                     browser and API tests
+solana/
+  programs/tick/src/lib.rs     the program: stake, settle, claim
+  programs/tick/src/pyth.rs    reading and checking a Pyth price
+  tests/program.test.ts        tests against the deployed bytecode
+app/
+  app/                         pages (trade, markets, leaderboard, m = proof, w = wallet)
+  app/api/                     server routes (solana = price, funding, demo liquidity, settle; byte = agent)
+  components/                  screens and controls
+  lib/solana/                  instructions, account decoding, staking, claiming
+  lib/server/                  chain reads, price posting, wallet proof, agent game
+  e2e/                         browser and API tests
+  scripts/                     end-to-end runs on devnet
 ```
 
 ### The strike has to be shared
