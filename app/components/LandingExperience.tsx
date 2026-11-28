@@ -108,7 +108,7 @@ export function LandingExperience() {
             />
           </motion.div>
           <div className="landing-hero-scrim" aria-hidden="true" />
-          <motion.div className="landing-hero-content" initial={reduceMotion ? false : { opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
+          <div className="landing-hero-content">
             <span className="hero-logo" aria-hidden="true"><span className="brand-mark"><i /><i /><i /></span></span>
             <h1 id="landing-title">Thirty seconds.<br /><em>Call it.</em></h1>
             <p className="landing-lede">
@@ -119,7 +119,7 @@ export function LandingExperience() {
               <Link href="/trade" className="landing-secondary">See a live market <ArrowUpRight weight="bold" /></Link>
             </div>
             <LiveStats />
-          </motion.div>
+          </div>
           <p className="landing-claim">A prediction market that <em>settles every thirty seconds</em></p>
         </section>
 
