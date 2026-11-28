@@ -191,7 +191,7 @@ function ResultCard({
       )}
       {status === "won" && (
         <span className="result-detail">
-          {position.claimed ? "Credited to your Tick balance." : "Crediting to your Tick balance…"}
+          {position.claimed ? "Paid to your wallet." : "Sending your winnings to your wallet…"}
         </span>
       )}
     </div>

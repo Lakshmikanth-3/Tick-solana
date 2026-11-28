@@ -7,6 +7,7 @@ import { AccountShell } from "@/components/AccountShell";
 import { ShareActions } from "@/components/ShareActions";
 import { useTickWallet } from "@/lib/useTickWallet";
 import { isRefundPending, statusOf, strikeNumber, type Position, type PositionStatus } from "@/lib/positions";
+import { useAutoClaim } from "@/lib/solana/useAutoClaim";
 import { useSolanaPositions, termsOf } from "@/lib/solana/useSolanaPositions";
 import { useSolanaStake } from "@/lib/solana/useSolanaStake";
 import { explorerTx } from "@/lib/market";
@@ -36,6 +37,7 @@ export function PortfolioView() {
   const wallet = useTickWallet();
   const { account, status } = wallet;
   const book = useSolanaPositions(account);
+  useAutoClaim(book.rows, book.markClaimed);
   const solana = useSolanaStake();
   const [claiming, setClaiming] = useState<string | null>(null);
 
