@@ -275,12 +275,16 @@ limitations*.
 
 ## Run it
 
+**You need** Node.js 22 or later (24 for the program tests), and a `.env.local` as below.
+
 **The app**
 
 ```bash
 cd app
 npm install
-npm run dev
+# If npm nests an old rpc-websockets here, remove it: @solana/web3.js fails to load with it.
+rm -rf node_modules/@solana/web3.js/node_modules/rpc-websockets
+npm run dev      # http://localhost:3000
 ```
 
 `app/.env.local`:
