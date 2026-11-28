@@ -276,7 +276,7 @@ solana/
   tests/program.test.ts        tests against the deployed bytecode
 app/
   app/                         pages (trade, markets, leaderboard, m = proof, w = wallet)
-  app/api/                     server routes (solana = price, funding, demo liquidity, settle; byte = agent)
+  app/api/                     server routes (solana, byte = agent game)
   components/                  screens and controls
   lib/solana/                  instructions, account decoding, staking, claiming
   lib/server/                  chain reads, price posting, wallet proof, agent game
