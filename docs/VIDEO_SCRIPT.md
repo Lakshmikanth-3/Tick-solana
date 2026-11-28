@@ -1,31 +1,24 @@
 # Demo videos
 
-## Main video (must be under 3:00; this script is about 2:45)
+## Main video (must be under 3:00; this script is about 2:50)
 
-Record at 1080p with no bookmarks bar, in a fresh private window. Open on `/trade` with the price and
-strike visible. Zoom to about 125% for the proof page. Do one practice round, cut the waiting in the
-edit, and keep a second complete take as a backup.
+Record at 1080p in a fresh window with Phantom installed and set to **devnet**. Zoom to about 125% for
+the proof page. Do one practice round, cut the waiting in the edit, and keep a backup take.
 
 | Time | Segment | On screen | Say |
 |---|---|---|---|
-| 0:00–0:08 | Hook | `/trade`, price and strike | "Checking SOL's price? Turn your hunch into a 30-second call, then verify the payout yourself on Solana." |
-| 0:08–0:16 | Disclosure | Click **Try as a guest** | "I'm entering solo; the original was another developer's work. Details in the README." |
-| 0:16–0:25 | Stake | Select **1m**, tap **Above** | "I'll use the one-minute market. Test tokens, no sign-up." |
-| 0:25–0:50 | Confirmation | Confirmation and demo wallet message | "Confirmed on Solana. I'm alone, so the app's labelled demo wallet takes the other side." |
-| 0:50–1:15 | Close | Countdown (waiting cut), result | "A Pyth price decides." Then what happened: "The winnings are claimed to my wallet automatically," or "My stake goes to the winning side, minus the fee." |
-| 1:15–1:22 | Proof | Open **Proof** | "This is the proof for the market I just played." |
-| 1:22–1:30 | | Settlement price and the rule | "Here's the settlement price and my strike. Above wins only if the price is strictly higher." |
-| 1:30–1:39 | | Pools and payout | "Here's the calculation: both pools, the fee, and what winners get. Half the fee stays locked, a limitation shown openly." |
-| 1:39–1:43 | | Positions, **demo liquidity** | "This other position is our labelled demo wallet." |
-| 1:43–1:50 | | Open the settle transaction | "And here's settlement on Solana Explorer. Check it yourself." |
-| 1:50–2:00 | Architecture | README diagram | "A Next.js app, an Anchor program holding the stakes, and Pyth prices." |
-| 2:00–2:12 | Agent bonus (optional) | A recorded agent run | "Bonus: an agent can play five rounds through our API." If the run is scripted, add: "This run uses a scripted player, not an AI." |
-| 2:12–2:28 | Limits | README known limitations | "Devnet only. Real demand is unproven, and one wallet can upgrade the program." |
-| 2:28–2:35 | Provenance | README provenance | "I'm Lakshmikanth S. Much of this was built before the hackathon. The README says what and when." |
-| 2:35–2:45 | Closing line | Proof page or repository | "Solana lets a program hold the stakes and pay by public rules, quickly enough for short markets, so you can check each result instead of taking my word." |
+| 0:00–0:15 | Problem | Landing page | "In quick price games you trust the operator: their price, their payout, their word." |
+| 0:15–0:30 | Solution | `/trade`, price and strike | "Tick turns a price check into a 30-second call. Stake above or below, and a Solana program pays the winners by public rules you can verify." |
+| 0:30–0:45 | Why Solana | Same screen | "Short windows need transactions that confirm in seconds and cost a fraction of a cent. Solana does both, and every result stays on chain." |
+| 0:45–1:00 | Connect | **Log in → Use a wallet → Phantom** | "I connect my own Phantom wallet on devnet. The app funds it with test tokens." |
+| 1:00–1:10 | Stake | Select **1m**, tap **Above**, approve in Phantom | "I call Above and sign the stake myself." |
+| 1:10–1:25 | Confirmation | Confirmation message | "Confirmed on Solana in about two seconds. A labelled demo wallet takes the other side." |
+| 1:25–1:45 | Result | Countdown (cut), result | "A Pyth price decides." Then the real result, and if won: "Winnings are claimed to my wallet." |
+| 1:45–2:15 | Proof | Proof page, slowly, then Explorer | "Here's the settlement price, the payout calculation, every position, and the transaction on Solana Explorer. Check it yourself." |
+| 2:15–2:35 | More features | Leaderboard, portfolio, markets | "Leaderboard and fairness stats read straight from chain, a portfolio, ten markets, windows from 30 seconds to 5 minutes, and an API an AI agent can play." |
+| 2:35–2:50 | Closing | Proof page | "Solana lets a program hold the stakes and pay by public rules, so you can check each result instead of taking my word." |
 
-Narrate only what is on screen: use one market from stake to proof, and read the real result. Leave the
-agent segment out if you have no recorded run. The buttons lock for a window's last 15 seconds.
+Narrate only what is on screen and read the real result. The buttons lock in a window's last 15 seconds.
 
 ## Byte video (short, about 60–90 seconds)
 
