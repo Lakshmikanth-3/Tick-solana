@@ -15,8 +15,9 @@ import { useSettings } from "@/lib/useSettings";
 import { WalletMenu } from "@/components/WalletMenu";
 import { ModeSwitch } from "@/components/ModeSwitch";
 import { useSolanaStake, useSolanaWallet } from "@/lib/solana/useSolanaStake";
+import { useAutoClaim } from "@/lib/solana/useAutoClaim";
 import { useSolanaPositions, termsOf } from "@/lib/solana/useSolanaPositions";
-import { SOLANA, hexBytes, toHex } from "@/lib/solana/program";
+import { SOLANA, hexBytes } from "@/lib/solana/program";
 import { RailGrip } from "@/components/RailGrip";
 import { TickerStrip } from "@/components/TickerStrip";
 import { PositionsDock } from "@/components/PositionsDock";
@@ -31,6 +32,8 @@ import { DURATIONS, WINDOW_S, fmtUsd, toUsd } from "@/lib/market";
 
 /** Seconds left at which the countdown turns red — long enough to still act on. */
 const URGENT_AT = 8;
+/** No new stake in the last seconds of a window: see `tooLate`. */
+const LOCK_S = 15;
 
 export function MarketTerminal() {
   const { settings, update: updateSettings } = useSettings();
@@ -108,14 +111,15 @@ export function MarketTerminal() {
 
   // The newest window that has settled since this page loaded, raised to a card once and then
   // dismissed. A 30-second market that closes in silence reads as one that kept the money.
-  const [seenResolved, setSeenResolved] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const [claiming, setClaiming] = useState<string | null>(null);
-  const justResolved = useMemo(() => {
-    const newest = positions.rows
-      .filter((p) => p.outcome !== 0)
-      .sort((a, b) => b.closesAt - a.closesAt)[0] ?? null;
-    return newest && newest.market !== seenResolved ? newest : null;
-  }, [positions.rows, seenResolved]);
+  const [pageOpenedAt] = useState(() => Math.floor(Date.now() / 1000));
+  // The newest settled window not yet dismissed. Only recent ones, so dismissing a card does not
+  // bring up the whole history one at a time.
+  const justResolved = useMemo(() => positions.rows
+    .filter((p) => p.outcome !== 0 && p.closesAt > pageOpenedAt - 600 && !dismissed.has(p.market))
+    .sort((a, b) => b.closesAt - a.closesAt)[0] ?? null, [positions.rows, dismissed, pageOpenedAt]);
+  useAutoClaim(positions.rows, positions.markClaimed);
 
   const claimPosition = useCallback(async (market: string) => {
     const row = positions.rows.find((p) => p.market === market);
@@ -169,6 +173,7 @@ export function MarketTerminal() {
     if (status !== "ready") { void connect(); return; }
     if (closed) { setNotice(`${feed.symbol} trades on US market hours. It reopens ${nextOpenLabel()}.`, true); return; }
     if (amount <= 0) { setNotice("Enter an amount above zero first.", true); return; }
+    if (tooLate) return;
     if (!market.terms) { setNotice("No open window right now.", true); return; }
     // What the trader is looking at, frozen now. The window rolls every thirty seconds and a
     // confirm sheet can stay open across one, so reading the live market again at confirm time
@@ -222,33 +227,26 @@ export function MarketTerminal() {
     // Nobody on the other side means a refund, never a result. Ask for demo liquidity, so a trader on
     // their own still sees the market resolve; the server's wallet takes the empty side, openly.
     void solana.requestCounter(terms).then((c) => {
-      if (c.ok && c.took) {
+      if (!c.ok) {
+        setNotice(`Staked ${amount} tUSD ${which}.${took} The other side was not taken${c.message ? `: ${c.message}` : "."} If nobody takes it, the stake is refunded to your wallet.`, true);
+        return;
+      }
+      if (c.took) {
         setNotice(
           `Staked ${amount} tUSD ${which}.${took} The demo liquidity wallet took ${c.took} with ${c.amount?.toFixed(2)} tUSD, so this market will pay out.`,
         );
       }
     });
 
-    // Nudge the fallback settler once the window has closed. It stands down for the grace period
-    // so an outside bot can take the bounty first; this only covers the windows nobody takes.
-    const closesIn = Number(terms.closesAt) * 1000 - Date.now();
-    window.setTimeout(() => {
-      void fetch("/api/solana/settle", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          feedId: toHex(terms.feedId),
-          strike: terms.strike.toString(),
-          expo: terms.expo,
-          closesAt: Number(terms.closesAt),
-        }),
-      }).then(() => solanaPositions.refresh()).catch(() => {});
-    }, Math.max(0, closesIn) + 12_000);
+    // The positions hook asks the settler once the window has closed, and retries until it settles.
   }
 
 
 
   const secondsToClose = market.secondsToClose;
+  // A stake takes several seconds to post a price, confirm and be matched. One tapped this close to
+  // the end would miss the window or be refunded unmatched, so the buttons wait for the next one.
+  const tooLate = market.terms !== null && secondsToClose < LOCK_S;
   const ageLabel = market.priceAge === null ? "-" : `${market.priceAge}s old`;
 
   return (
@@ -329,11 +327,11 @@ export function MarketTerminal() {
           <div className="pool-split"><div><span>Pool sentiment</span><strong>{impliedAbove.toFixed(0)}% above</strong></div><div className="pool-track"><span style={{ width: `${impliedAbove}%` }} /></div><div className="pool-labels"><span>${fmtUsd(market.poolAbove)} ABOVE</span><span>${fmtUsd(market.poolBelow)} BELOW</span></div></div>
           {market.poolAbove === 0n && market.poolBelow === 0n && <p className="ticket-disclosure">Nobody has called this window yet. Take a side and you set the opening price; if nobody takes the other side the market voids and your stake comes back in full.</p>}
           {!market.twoSided && (market.poolAbove > 0n || market.poolBelow > 0n) && <p className="ticket-disclosure">One side only so far. If nobody takes the other side this market voids and everyone is refunded.</p>}
-          <fieldset className="side-picker is-order"><legend>{closed ? `Market closed · reopens ${nextOpenLabel()}` : status !== "ready" ? "Log in to take a side" : solana.busy ? solana.step || "Staking…" : `Tap a side to stake ${amount} tUSD`}</legend>
-            <button type="button" className="side-up" disabled={solana.busy || closed || !market.terms} onClick={() => requestStake("ABOVE")}>
+          <fieldset className="side-picker is-order"><legend>{closed ? `Market closed · reopens ${nextOpenLabel()}` : status !== "ready" ? "Log in to take a side" : solana.busy ? solana.step || "Staking…" : tooLate ? `Closing: next window in ${secondsToClose}s` : `Tap a side to stake ${amount} tUSD`}</legend>
+            <button type="button" className="side-up" disabled={solana.busy || closed || tooLate || !market.terms} onClick={() => requestStake("ABOVE")}>
               <span>Above</span><strong>{impliedAbove.toFixed(0)}%</strong><small>{market.poolBelow === 0n ? "first in" : `pays ${returnFor("ABOVE").toFixed(2)}`}</small>
             </button>
-            <button type="button" className="side-down" disabled={solana.busy || closed || !market.terms} onClick={() => requestStake("BELOW")}>
+            <button type="button" className="side-down" disabled={solana.busy || closed || tooLate || !market.terms} onClick={() => requestStake("BELOW")}>
               <span>Below</span><strong>{(100 - impliedAbove).toFixed(0)}%</strong><small>{market.poolAbove === 0n ? "first in" : `pays ${returnFor("BELOW").toFixed(2)}`}</small>
             </button>
           </fieldset>
@@ -364,7 +362,7 @@ export function MarketTerminal() {
         positions={positions.rows}
         account={account}
         justResolved={justResolved}
-        dismiss={() => setSeenResolved(justResolved ? justResolved.market : null)}
+        dismiss={() => justResolved && setDismissed((d) => new Set(d).add(justResolved.market))}
         claim={claimPosition}
         claiming={claiming}
       />
