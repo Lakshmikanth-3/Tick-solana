@@ -14,13 +14,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "Will SOL be above this price thirty seconds from now? Take a side from ten cents. The window closes, anyone can settle it, and the winning side splits the pot — all in one Anchor program on Solana.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tick-solana.vercel.app"),
+  // What a shared link shows; the image is app/opengraph-image.png.
+  openGraph: { type: "website", siteName: "Tick", title: "Tick | A thirty-second prediction market on Solana", description: DESCRIPTION },
+  twitter: { card: "summary_large_image" },
   applicationName: "Tick",
   appleWebApp: { capable: true, title: "Tick", statusBarStyle: "black-translucent" },
   icons: { apple: "/icons/apple-touch-icon.png" },
   title: "Tick | A thirty-second prediction market on Solana",
-  description:
-    "Will SOL be above this price thirty seconds from now? Take a side from ten cents. The window closes, anyone can settle it, and the winning side splits the pot — all in one Anchor program on Solana.",
+  description: DESCRIPTION,
 };
 
 export const viewport: Viewport = {

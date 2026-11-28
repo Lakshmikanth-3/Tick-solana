@@ -49,6 +49,14 @@ describe("pages", () => {
     await b.until(`/markets settled/i.test(document.body.innerText)`, "live stats");
   });
 
+  it("a shared link has a preview image", async () => {
+    const html = await (await fetch(BASE)).text();
+    const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(image, "no og:image tag");
+    const res = await fetch(BASE + new URL(image).pathname);
+    assert.match(res.headers.get("content-type") ?? "", /^image\//);
+  });
+
   it("the manifest names only pages that exist", async () => {
     const m = await (await fetch(`${BASE}/manifest.webmanifest`)).json();
     for (const path of [m.start_url, ...m.shortcuts.map((s) => s.url)]) assert.equal((await fetch(BASE + path)).status, 200, path);
