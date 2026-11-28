@@ -56,6 +56,13 @@ describe("guest journey", () => {
     await b.until(`/demo liquidity wallet took below/i.test(document.body.innerText)`, "demo liquidity", 30_000);
   });
 
+  it("does not top the wallet up again on reload", async () => {
+    await b.go("/portfolio");
+    await sleep(8000);
+    assert.doesNotMatch(await b.text(), /in your wallet/i);
+    await b.go("/trade");
+  });
+
   it("shows the result when the window closes", async () => {
     await b.until(`document.querySelector(".result-card") && /you (won|lost)/i.test(document.querySelector(".result-card").innerText)`, "the result card", 100_000);
     await b.screenshot("guest-result");

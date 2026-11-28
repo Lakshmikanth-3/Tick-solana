@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { Connection, PublicKey, Transaction, SystemProgram, sendAndConfirmTransaction } from "@solana/web3.js";
+import { Connection, PublicKey, Transaction, SystemProgram } from "@solana/web3.js";
+import { sendAndPoll } from "@/lib/solana/confirm";
 import {
   createAssociatedTokenAccountInstruction, createMintToInstruction, getAccount,
   getAssociatedTokenAddressSync,
@@ -20,7 +21,9 @@ export const dynamic = "force-dynamic";
 
 const GIFT_UNITS = BigInt(process.env.SOLANA_GIFT_UNITS ?? 5_000_000);   // 5.00
 const LAMPORTS = Number(process.env.SOLANA_GIFT_LAMPORTS ?? 20_000_000); // 0.02 SOL, enough for rent and fees
-const GUEST_FUNDS_PER_HOUR = 6;
+const GUEST_FUNDS_PER_HOUR = 12;
+/** A wallet is topped up only below this, so a trader who has played a few windows is left alone. */
+const REFILL_BELOW_UNITS = 1_000_000n; // 1.00
 
 export async function POST(req: Request) {
   const payer = treasury();
@@ -46,7 +49,7 @@ export async function POST(req: Request) {
   // The RPC could not say what the wallet holds: answer that, so the browser retries.
   if (sol === null) return NextResponse.json({ error: "Solana is busy. Retrying shortly." }, { status: 502 });
   const needSol = sol < LAMPORTS / 2;
-  const needTokens = held === null || held < GIFT_UNITS;
+  const needTokens = held === null || held < REFILL_BELOW_UNITS;
   if (!needSol && !needTokens) {
     return NextResponse.json({ ok: true, already: true, balance: (held ?? 0n).toString() });
   }
@@ -62,7 +65,7 @@ export async function POST(req: Request) {
   if (needTokens) tx.add(createMintToInstruction(SOLANA.mint, ata, payer.publicKey, GIFT_UNITS));
 
   try {
-    const signature = await sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
+    const signature = await sendAndPoll(connection, tx, [payer]);
     return NextResponse.json({
       ok: true,
       signature,
