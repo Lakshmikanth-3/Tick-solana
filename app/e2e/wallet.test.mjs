@@ -14,7 +14,18 @@ function standInWallet() {
   const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
   const base58 = (bytes) => { let n = 0n, out = ""; for (const b of bytes) n = n * 256n + BigInt(b); while (n > 0n) { out = ALPHABET[Number(n % 58n)] + out; n /= 58n; } for (const b of bytes) { if (b) break; out = "1" + out; } return out; };
   let keys, publicKey;
-  const ready = (async () => { keys = await crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]); publicKey = new Uint8Array(await crypto.subtle.exportKey("raw", keys.publicKey)); })();
+  // The key is kept for the browser session, as a real wallet keeps its own across page loads.
+  const ready = (async () => {
+    const algorithm = { name: "Ed25519" };
+    let saved = JSON.parse(localStorage.getItem("standin.wallet") ?? "null");
+    if (!saved) {
+      const pair = await crypto.subtle.generateKey(algorithm, true, ["sign", "verify"]);
+      saved = { private: await crypto.subtle.exportKey("jwk", pair.privateKey), public: Array.from(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey))) };
+      localStorage.setItem("standin.wallet", JSON.stringify(saved));
+    }
+    keys = { privateKey: await crypto.subtle.importKey("jwk", saved.private, algorithm, false, ["sign"]) };
+    publicKey = new Uint8Array(saved.public);
+  })();
   const sign = async (bytes) => new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, keys.privateKey, bytes));
   const features = ["solana:signMessage", "solana:signTransaction", "solana:signAndSendTransaction"];
   const chains = ["solana:mainnet", "solana:devnet"];
@@ -40,7 +51,7 @@ function standInWallet() {
     icon: "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#a9f"/></svg>'),
     get accounts() { return accounts; },
     features: {
-      "standard:connect": { version: "1.0.0", connect: async (input) => { await ready; if (!accounts.length && !input?.silent) { accounts = [{ address: base58(publicKey), publicKey, chains, features }]; window.__wallet.address = accounts[0].address; listeners.forEach((l) => l({ accounts })); } return { accounts }; } },
+      "standard:connect": { version: "1.0.0", connect: async (input) => { await ready; const trusted = localStorage.getItem("standin.trusted"); if (!accounts.length && (!input?.silent || trusted)) { localStorage.setItem("standin.trusted", "1"); accounts = [{ address: base58(publicKey), publicKey, chains, features }]; window.__wallet.address = accounts[0].address; listeners.forEach((l) => l({ accounts })); } return { accounts }; } },
       "standard:disconnect": { version: "1.0.0", disconnect: async () => { accounts = []; listeners.forEach((l) => l({ accounts })); } },
       "standard:events": { version: "1.0.0", on: (_e, l) => { listeners.push(l); return () => listeners.splice(listeners.indexOf(l), 1); } },
       "solana:signMessage": { version: "1.0.0", signMessage: async (...inputs) => Promise.all(inputs.map(async (i) => { window.__wallet.signed.push("message"); return { signedMessage: i.message, signature: await sign(i.message) }; })) },
@@ -97,7 +108,7 @@ describe("own wallet", () => {
     await b.screenshot("wallet-result");
   });
 
-  it("shows the stake in the portfolio", async () => {
+  it("shows the stake in the portfolio after a reload", async () => {
     await b.go("/portfolio");
     await explain("portfolio", b.until(`document.querySelectorAll(".stake-row").length === 1`, "the stake", 60_000));
   });
