@@ -1,4 +1,5 @@
-import { Connection, Keypair } from "@solana/web3.js";
+import { Connection, Keypair, type Transaction } from "@solana/web3.js";
+import { confirmByPolling } from "@/lib/solana/confirm";
 import { createRequire } from "node:module";
 import { SOLANA } from "@/lib/solana/program";
 import { fetchPriceUpdate, fetchUpdateAt } from "@/lib/pyth";
@@ -82,10 +83,20 @@ export async function postPriceUpdate(
   // Legacy, not versioned: the SDK's own send path sets feePayer and recentBlockhash directly and
   // calls partialSign, which only a legacy transaction has.
   const txs = await builder.buildLegacyTransactions({ computeUnitPriceMicroLamports: 50_000 });
-  const signatures = await receiver.provider.sendAll(
-    txs.map((t) => ({ tx: t.tx, signers: t.signers })),
-    { skipPreflight: false, preflightCommitment: "confirmed" },
-  );
+  // Sent in order, each confirmed by polling: the SDK's own sender waits on a websocket, which adds
+  // seconds that a thirty second market does not have.
+  const { blockhash } = await connection.getLatestBlockhash("confirmed");
+  const signatures: string[] = [];
+  for (const { tx, signers } of txs) {
+    const t = tx as unknown as Transaction;
+    t.feePayer = payer.publicKey;
+    t.recentBlockhash = blockhash;
+    if (signers?.length) t.partialSign(...(signers as unknown as Keypair[]));
+    t.partialSign(payer);
+    const signature = await connection.sendRawTransaction(t.serialize(), { preflightCommitment: "confirmed" });
+    await confirmByPolling(connection, signature);
+    signatures.push(signature);
+  }
 
   return { priceAccount, signatures, publishTime: "publishTime" in update ? update.publishTime : undefined };
 }

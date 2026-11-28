@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
+import { sendAndPoll } from "@/lib/solana/confirm";
 import {
   createAssociatedTokenAccountInstruction, createMintToInstruction, getAccount, getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
@@ -198,7 +199,7 @@ export async function startRun(): Promise<{ runId: string; apiKey: string }> {
     createAssociatedTokenAccountInstruction(payer.publicKey, ata, agent, SOLANA.mint),
     createMintToInstruction(SOLANA.mint, ata, payer.publicKey, BANKROLL),
   );
-  await sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
+  await sendAndPoll(connection, tx, [payer]);
   return { runId, apiKey: keyFor(runId) };
 }
 
@@ -267,11 +268,10 @@ export function predict(runId: string, side: "ABOVE" | "BELOW", round: number | 
     const houseAta = getAssociatedTokenAddressSync(SOLANA.mint, payer.publicKey, true);
     const houseHeld = await getAccount(connection, houseAta).then((a) => a.amount).catch(() => 0n);
     if (houseHeld < STAKE) {
-      await sendAndConfirmTransaction(
+      await sendAndPoll(
         connection,
         new Transaction().add(createMintToInstruction(SOLANA.mint, houseAta, payer.publicKey, 1_000_000_000n)),
-        [payer],
-        { commitment: "confirmed" },
+        [payer]
       );
     }
 
@@ -288,7 +288,7 @@ export function predict(runId: string, side: "ABOVE" | "BELOW", round: number | 
       stakeIx(payer.publicKey, terms, !above, STAKE, update),
     );
     try {
-      await sendAndConfirmTransaction(connection, tx, [agent, payer], { commitment: "confirmed" });
+      await sendAndPoll(connection, tx, [agent, payer]);
     } catch (e) {
       console.error("[tick] byte predict failed:", e);
       return readState(runId, origin, { error: "The stake did not land (the price moved on or the network was busy). Nothing was taken. Call predict again." });
@@ -332,7 +332,7 @@ export function reveal(runId: string, origin: string): Promise<ByteState> {
     }
     tx.add(claimIx(agent.publicKey, terms));
     try {
-      await sendAndConfirmTransaction(connection, tx, [payer, agent], { commitment: "confirmed" });
+      await sendAndPoll(connection, tx, [payer, agent]);
     } catch (e) {
       // Settlement is permissionless, so somebody else may have settled or the claim may have landed.
       const [after, position] = await Promise.all([

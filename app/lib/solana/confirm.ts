@@ -1,4 +1,11 @@
-import type { Connection } from "@solana/web3.js";
+import type { Connection, Keypair, Transaction } from "@solana/web3.js";
+
+/** Signs, sends and waits for a transaction, the first signer paying the fee. */
+export async function sendAndPoll(connection: Connection, tx: Transaction, signers: Keypair[]): Promise<string> {
+  const signature = await connection.sendTransaction(tx, signers, { preflightCommitment: "confirmed" });
+  await confirmByPolling(connection, signature);
+  return signature;
+}
 
 /**
  * Waits until a sent transaction is confirmed, by asking for its status every half second.

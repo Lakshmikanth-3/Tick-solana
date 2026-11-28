@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { Connection, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
+import { Connection, PublicKey, Transaction } from "@solana/web3.js";
 import { createMintToInstruction, getAccount, getAssociatedTokenAddressSync, createAssociatedTokenAccountInstruction } from "@solana/spl-token";
-import { confirmByPolling } from "@/lib/solana/confirm";
+import { sendAndPoll } from "@/lib/solana/confirm";
 import { authorizeWallet, guestAllowance, type AuthBody } from "@/lib/server/auth";
 import { postPriceUpdate, treasury } from "@/lib/server/postPrice";
 import { SOLANA, RULES, stakeIx, readMarket, readPosition, hexBytes, type Terms } from "@/lib/solana/program";
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
       prep.add(createAssociatedTokenAccountInstruction(payer.publicKey, ata, payer.publicKey, SOLANA.mint));
     }
     if (held < amount) prep.add(createMintToInstruction(SOLANA.mint, ata, payer.publicKey, 1_000_000_000n));
-    if (prep.instructions.length) await sendAndConfirmTransaction(connection, prep, [payer], { commitment: "confirmed" });
+    if (prep.instructions.length) await sendAndPoll(connection, prep, [payer]);
 
     // A fresh price, because the stake is refused against one older than the margin.
     const { priceAccount } = await postPriceUpdate(payer, feedHex);
@@ -96,8 +96,7 @@ export async function POST(req: Request) {
     }
 
     const tx = new Transaction().add(stakeIx(payer.publicKey, terms, takeAbove, amount, new PublicKey(priceAccount)));
-    const signature = await connection.sendTransaction(tx, [payer], { preflightCommitment: "confirmed" });
-    await confirmByPolling(connection, signature);
+    const signature = await sendAndPoll(connection, tx, [payer]);
     return NextResponse.json({ ok: true, needed: true, took: takeAbove ? "ABOVE" : "BELOW", amount: Number(amount) / 1e6, signature });
   } catch (e) {
     console.error("[tick] demo liquidity failed:", e);
