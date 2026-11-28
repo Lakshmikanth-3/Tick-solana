@@ -26,11 +26,14 @@ async function stake(side) {
 describe("guest journey", () => {
   it("starts without signing up and receives test tokens", async () => {
     await b.go("/trade");
+    // The funding message is on screen for nine seconds, so it is recorded as it appears: a slow
+    // machine can otherwise look only after it has gone.
+    await b.js(`window.__toast = ""; setInterval(() => { const t = document.querySelector(".gift-toast")?.innerText; if (t) window.__toast = t; }, 200)`);
     await b.click(/try as a guest/i);
     await b.until(`/guest/i.test(document.querySelector(".terminal-wallet")?.innerText ?? "")`, "the guest wallet");
     address = await b.js(`(() => { const k = JSON.parse(localStorage.getItem("tick.guest.v1")); return k ? "ok" : null; })()`);
     assert.equal(address, "ok");
-    await b.until(`/stake tokens[^]{0,60}in your wallet/i.test(document.body.innerText)`, "funding", 75_000);
+    await b.until(`/stake tokens[^]{0,60}in your wallet/i.test(window.__toast)`, "funding", 75_000);
   });
 
   it("refuses an amount of zero without sending anything", async () => {
