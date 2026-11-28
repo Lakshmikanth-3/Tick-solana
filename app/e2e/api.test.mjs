@@ -10,9 +10,12 @@ const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "Co
 /** A real keypair and its base58 address, using nothing outside Node. */
 function wallet() {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
-  let n = BigInt("0x" + publicKey.export({ type: "spki", format: "der" }).subarray(-32).toString("hex"));
+  const raw = publicKey.export({ type: "spki", format: "der" }).subarray(-32);
+  let n = BigInt("0x" + raw.toString("hex"));
   let address = "";
   while (n > 0n) { address = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"[Number(n % 58n)] + address; n /= 58n; }
+  // Base58 writes each leading zero byte as "1"; without this, about one key in 256 gives a bad address.
+  for (const byte of raw) { if (byte) break; address = "1" + address; }
   const proof = (purpose, at = Math.floor(Date.now() / 1000)) => {
     const message = `tick:${purpose}:${address}:${at}`;
     return { message, signature: sign(null, Buffer.from(message), privateKey).toString("base64") };
