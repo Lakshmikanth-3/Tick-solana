@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import { confirmByPolling } from "@/lib/solana/confirm";
 import { getAssociatedTokenAddressSync, getAccount, createAssociatedTokenAccountInstruction } from "@solana/spl-token";
 import { SOLANA, RULES, settleIx, readMarket, readPrice, marketPda, type Terms } from "@/lib/solana/program";
 import { postPriceUpdate } from "@/lib/server/postPrice";
@@ -15,7 +16,7 @@ import { postPriceUpdate } from "@/lib/server/postPrice";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const GRACE_SECONDS = Number(process.env.SOLANA_SETTLE_GRACE_S ?? 10);
+const GRACE_SECONDS = Number(process.env.SOLANA_SETTLE_GRACE_S ?? 3);
 
 function settler(): Keypair | null {
   const raw = process.env.SOLANA_TREASURY_SK?.trim();
@@ -91,7 +92,8 @@ export async function POST(req: Request) {
   tx.add(settleIx(payer.publicKey, terms, priceUpdate));
 
   try {
-    const signature = await sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
+    const signature = await connection.sendTransaction(tx, [payer], { preflightCommitment: "confirmed" });
+    await confirmByPolling(connection, signature);
     return NextResponse.json({ ok: true, signature, market: marketPda(terms).toBase58() });
   } catch (e) {
     const msg = (e as Error).message ?? "";

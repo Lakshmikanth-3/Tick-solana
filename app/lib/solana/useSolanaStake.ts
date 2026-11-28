@@ -9,6 +9,7 @@ import { createAssociatedTokenAccountInstruction, getAccount } from "@solana/spl
 import {
   SOLANA, RULES, stakeIx, claimIx, tokenAccount, readMarket, readPrice, needsOwnPrice, toHex, type Terms,
 } from "./program";
+import { confirmByPolling } from "@/lib/solana/confirm";
 import { guestKeypair, signGuestProof, useGuest } from "@/lib/guest";
 import { describeChainError, explainChainError } from "./errors";
 import type { GuestPurpose } from "@/lib/guestMessage";
@@ -127,7 +128,7 @@ export function useSolanaStake() {
         signature = bs58.encode(out.signature);
       }
       setStep("Confirming");
-      await connection.confirmTransaction(signature, "confirmed");
+      await confirmByPolling(connection, signature);
       return { signature, confirmMs: Math.round(performance.now() - started) };
     },
     [isGuest, wallet, signAndSendTransaction, connection],

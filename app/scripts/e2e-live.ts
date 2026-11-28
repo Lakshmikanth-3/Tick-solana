@@ -115,7 +115,7 @@ async function main() {
   const m1 = await readMarket(c, terms);
   log("pools    ", "above", tok(m1!.poolAbove), "below", tok(m1!.poolBelow));
 
-  // ---- wait out the window, then the deployed settler. Its own grace period is 10s.
+  // ---- wait out the window, then the deployed settler. Its own grace period is 3s.
   const waitS = closesAt + 13 - Math.floor(Date.now() / 1000);
   log(`waiting ${Math.max(0, waitS)}s for the window to close and the settler's grace period`);
   while (Math.floor(Date.now() / 1000) < closesAt + 13) await sleep(1000);
