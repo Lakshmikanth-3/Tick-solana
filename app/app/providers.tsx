@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
+import { toSolanaWalletConnectors } from "@privy-io/react-auth/solana";
 import { usePathname } from "next/navigation";
 import { createSolanaRpc, createSolanaRpcSubscriptions } from "@solana/kit";
 import { AuthDialog } from "@/components/AuthDialog";
@@ -19,6 +20,10 @@ import { SOLANA } from "@/lib/solana/program";
  * each time would reconnect the websocket.
  */
 const WS_RPC = SOLANA.rpc.replace(/^http/, "ws");
+/** Lets Privy find wallets installed in the browser, such as Phantom and Solflare. Without it the
+ *  "Use a wallet" option listed no Solana wallet at all. */
+const SOLANA_CONNECTORS = toSolanaWalletConnectors({ shouldAutoConnect: true });
+
 const SOLANA_RPCS = {
   "solana:devnet": {
     rpc: createSolanaRpc(SOLANA.rpc),
@@ -66,9 +71,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
         appearance: {
           theme: "light",
           walletChainType: "solana-only",
+          // Wallets found in this browser first, then the common Solana ones. The default list is
+          // built around Ethereum wallets.
+          walletList: ["detected_solana_wallets", "phantom", "solflare", "backpack"],
         },
         // Which cluster the embedded wallet signs for. See SOLANA_RPCS.
         solana: { rpcs: SOLANA_RPCS },
+        externalWallets: { solana: { connectors: SOLANA_CONNECTORS } },
         embeddedWallets: {
           // No confirmation modal on every transaction. The embedded wallet signs
           // silently, which is what makes a stake one tap. External wallets such as
