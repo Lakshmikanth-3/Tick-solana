@@ -99,6 +99,21 @@ That script's player is a one-line momentum rule, not an AI.
 
 ---
 
+## Solana libraries and SDKs used
+
+| Library | What it does here | Where |
+|---|---|---|
+| Anchor 0.31.1 (`anchor-lang`, `anchor-spl`), Rust | The program: accounts, PDAs, token transfers | [`lib.rs`](solana/programs/tick/src/lib.rs) |
+| Pyth price accounts, read directly in Rust | Owner, verification, feed and age checks | [`pyth.rs`](solana/programs/tick/src/pyth.rs) |
+| `@solana/web3.js` | Instructions, account decoding, sending and confirming | [`program.ts`](app/lib/solana/program.ts), [`confirm.ts`](app/lib/solana/confirm.ts), [`chain.ts`](app/lib/server/chain.ts) |
+| `@solana/spl-token` | Stake token accounts and devnet funding | [`fund/route.ts`](app/app/api/solana/fund/route.ts) |
+| `@pythnetwork/pyth-solana-receiver` | Posting signed Pyth updates on chain | [`postPrice.ts`](app/lib/server/postPrice.ts) |
+| `@solana/kit` | RPC clients for the embedded wallet | [`providers.tsx`](app/app/providers.tsx) |
+| `@noble/curves` (ed25519) | Proof that a guest holds its wallet | [`auth.ts`](app/lib/server/auth.ts), [`guest.ts`](app/lib/guest.ts) |
+| LiteSVM | Tests against the bytecode deployed on devnet | [`program.test.ts`](solana/tests/program.test.ts) |
+
+---
+
 ## Architecture
 
 ```mermaid
