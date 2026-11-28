@@ -47,6 +47,10 @@ the payout all live in one Anchor program.
 4. When the window closes, open the market's **Proof** page from your position. It shows every number
    with the on-chain account or transaction behind it.
 
+**Timing.** In one run on 28 November on devnet (four stakes): tap to confirmed 2.9–7.7s, window close
+to result 9.3–10.8s, close to winnings in the wallet 11.8–15.0s for the winners. The app claims
+winnings and refunds for you, and takes no new stake in a window's last 15 seconds.
+
 ## Verify anything
 
 There is no app database. Every result is read from the program's accounts (your browser only
@@ -213,6 +217,7 @@ installed Chrome, so there is nothing extra to download:
 cd app
 npm test              # every page and control, mobile width, and what the API must refuse; spends nothing
 npm run test:guest    # one guest from first visit to proof page; spends devnet funds
+node e2e/timing.mjs   # times 30s and 1m windows from tap to payout; spends devnet funds
 ```
 
 The public devnet RPC rate-limits bursts, which can fail the guest run; set `NEXT_PUBLIC_SOLANA_RPC`.
@@ -359,7 +364,9 @@ Solana in October 2026 (`deployed.json`: devnet, 2026-10-14).
   and mobile layout glitches; required wallet proof for price posting; one-tap staking for guests; an
   agent game section on the landing page. On 28 November: removed dead code and unused packages left
   from earlier versions (including a chart volume pane that was always empty), fixed a guest funding
-  rate limit that a few reloads could trigger, and added the browser and API test suites.
+  rate limit that a few reloads could trigger, and added the browser and API test suites. Then fixed results going missing when two windows were played
+  at once, made winners and refunds claim automatically (winners had not been paid), shortened the wait
+  for a result, and added a timing check.
 
 AI coding assistance (Claude) was used for parts of the code, testing and documentation; commits it
 helped with carry a co-author line.
