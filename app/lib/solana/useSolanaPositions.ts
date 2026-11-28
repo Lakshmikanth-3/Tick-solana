@@ -37,6 +37,9 @@ export interface SolanaPosition {
 
 const KEY = "tick.solana.positions.v1";
 const MAX_KEPT = 300;
+/** Seconds after the close before the app asks its settler; matches the settle route's grace. */
+const SETTLE_AFTER_S = 3;
+const keyOf = (p: { market: string; side: string }) => `${p.market}-${p.side}`;
 
 const load = (owner: string | null): SolanaPosition[] => {
   if (!owner || typeof window === "undefined") return [];
@@ -64,9 +67,16 @@ export function useSolanaPositions(owner: string | null) {
 
   useEffect(() => { setRows(load(owner)); }, [owner]);
 
-  const write = useCallback((next: SolanaPosition[]) => {
+  /**
+   * Every change is applied to what is stored now, never to a copy held from an earlier render. A
+   * stake takes seconds and a settlement timer fired much later; writing back the rows either of them
+   * started with erased positions made in between, so their results never appeared.
+   */
+  const write = useCallback((change: (rows: SolanaPosition[]) => SolanaPosition[]) => {
+    if (!owner) return;
+    const next = change(load(owner));
+    save(owner, next);
     setRows(next);
-    if (owner) save(owner, next);
   }, [owner]);
 
   /** Called the moment a stake is accepted, so the position shows before it settles. */
@@ -90,11 +100,10 @@ export function useSolanaPositions(owner: string | null) {
       claimed: false,
     };
     // One row per market per side: staking the same side twice adds to the first.
-    const existing = rows.find((r) => r.market === market && r.side === side);
-    write(existing
-      ? rows.map((r) => (r === existing ? { ...r, amount: r.amount + amount, signature: signature ?? r.signature } : r))
+    write((rows) => rows.some((r) => r.market === market && r.side === side)
+      ? rows.map((r) => (r.market === market && r.side === side ? { ...r, amount: r.amount + amount, signature: signature ?? r.signature } : r))
       : [row, ...rows]);
-  }, [owner, rows, write]);
+  }, [owner, write]);
 
   /**
    * Nudges the settler for a market that has closed and is still unresolved.
@@ -109,31 +118,41 @@ export function useSolanaPositions(owner: string | null) {
   const nudged = useRef(new Map<string, number>());
   const nudgeSettle = useCallback((r: SolanaPosition) => {
     const at = Date.now();
-    if (at - (nudged.current.get(r.market) ?? 0) < 45_000) return;
-    nudged.current.set(r.market, at);
+    if (at < (nudged.current.get(r.market) ?? 0)) return;
+    // Held off while this request runs. Anything short of success is asked again in a few seconds.
+    nudged.current.set(r.market, at + 30_000);
+    const retrySoon = () => { nudged.current.set(r.market, Date.now() + 5_000); };
     void fetch("/api/solana/settle", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ feedId: r.feedIdHex, strike: r.strike, expo: r.expo, closesAt: r.closesAt }),
-    }).catch(() => {});
+    })
+      .then(async (res) => {
+        const body = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+        if (!res.ok || !body?.ok) retrySoon();
+      })
+      .catch(retrySoon);
   }, []);
 
   /** Reads the Market and Position accounts for anything unresolved, and fills in what settled. */
   const refresh = useCallback(async () => {
-    if (!owner || refreshing.current || rows.length === 0) return;
-    const open = rows.filter((r) => r.outcome === 0 || (!r.claimed && r.payout !== 0));
+    if (!owner || refreshing.current) return;
+    const open = load(owner).filter((r) => r.outcome === 0 || (!r.claimed && r.payout !== 0));
     if (open.length === 0) return;
-    // Closed for long enough that the settler's grace period (10s) is over.
+    // Closed for long enough that the settler's grace period is over.
     const nowS = Math.floor(Date.now() / 1000);
-    for (const r of rows) if (r.outcome === 0 && nowS > r.closesAt + 12) nudgeSettle(r);
+    for (const r of open) if (r.outcome === 0 && nowS >= r.closesAt + SETTLE_AFTER_S) nudgeSettle(r);
     refreshing.current = true;
     try {
       const ownerKey = new PublicKey(owner);
-      const updated = await Promise.all(rows.map(async (r) => {
-        if (r.claimed) return r;
+      // Only what the chain says, keyed by position, so it can be merged into whatever is stored by
+      // the time the reads return.
+      const found = new Map<string, Pick<SolanaPosition, "outcome" | "payout" | "settlePrice" | "claimed">>();
+      await Promise.all(open.map(async (r) => {
+        if (r.outcome === 0 && nowS < r.closesAt) return;
         const t = termsOf(r);
         const m = await readMarket(connection, t).catch(() => null);
-        if (!m || !m.settled) return r;
+        if (!m || !m.settled) return;
 
         const outcome = m.void ? 3 : m.aboveWon ? 1 : 2;
         const won = !m.void && ((m.aboveWon && r.side === "ABOVE") || (!m.aboveWon && r.side === "BELOW"));
@@ -144,32 +163,31 @@ export function useSolanaPositions(owner: string | null) {
         const info = await connection.getAccountInfo(positionPda(marketPda(t), ownerKey)).catch(() => null);
         const claimed = info ? decodePosition(info.data).claimed : r.claimed;
 
-        return {
-          ...r,
-          outcome,
-          payout: Number(owed) / 1e6,
-          settlePrice: Number(m.settlePrice) * 10 ** r.expo,
-          claimed,
-        };
+        found.set(keyOf(r), { outcome, payout: Number(owed) / 1e6, settlePrice: Number(m.settlePrice) * 10 ** r.expo, claimed });
       }));
-      write(updated);
+      if (found.size) {
+        write((latest) => latest.map((r) => {
+          const f = found.get(keyOf(r));
+          return f ? { ...r, ...f, claimed: r.claimed || f.claimed } : r;
+        }));
+      }
     } finally {
       refreshing.current = false;
     }
-  }, [owner, rows, connection, write, nudgeSettle]);
+  }, [owner, connection, write, nudgeSettle]);
 
-  // Windows are thirty seconds, so this is frequent enough to feel live and light enough on an RPC
-  // that serves everyone.
+  // Every two seconds while a window waits on its result. Before a window closes `refresh` reads
+  // nothing from the chain for it.
   useEffect(() => {
     if (!owner) return;
-    const t = setInterval(() => { void refresh(); }, 6000);
+    const t = setInterval(() => { void refresh(); }, 2000);
     void refresh();
     return () => clearInterval(t);
   }, [owner, refresh]);
 
   const markClaimed = useCallback((market: string, signature?: string) => {
-    write(rows.map((r) => (r.market === market ? { ...r, claimed: true, claimSignature: signature } : r)));
-  }, [rows, write]);
+    write((rows) => rows.map((r) => (r.market === market ? { ...r, claimed: true, claimSignature: signature } : r)));
+  }, [write]);
 
   const stats = useMemo(() => {
     const settled = rows.filter((r) => r.outcome !== 0);
