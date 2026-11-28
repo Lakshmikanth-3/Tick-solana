@@ -366,7 +366,9 @@ Solana in October 2026 (`deployed.json`: devnet, 2026-10-14).
   from earlier versions (including a chart volume pane that was always empty), fixed a guest funding
   rate limit that a few reloads could trigger, and added the browser and API test suites. Then fixed results going missing when two windows were played
   at once, made winners and refunds claim automatically (winners had not been paid), shortened the wait
-  for a result, and added a timing check.
+  for a result, and added a timing check. Then stopped guest wallets refilling on every reload, sped up
+  server confirmations, showed the landing headline without waiting for scripts, and added link preview
+  images.
 
 AI coding assistance (Claude) was used for parts of the code, testing and documentation; commits it
 helped with carry a co-author line.

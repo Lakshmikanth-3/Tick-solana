@@ -16,7 +16,8 @@ practice round first and cut the waiting in the edit.
 | 2:05–2:40 | Code and README | "An Anchor program, Pyth and Next.js. Devnet only. One wallet can upgrade the program, and half the fee stays locked. Much of this was built before the hackathon. Next: real two-sided demand." |
 | 2:40–2:50 | Team | "I'm Lakshmikanth S. Thanks for watching." |
 
-Check every stake on the proof page and narrate what is actually there.
+Check every stake on the proof page and narrate what is actually there. Stake early in the window: the
+buttons lock for its last 15 seconds, and the result and payout take about 15 seconds after the close.
 
 ## Byte video (short, about 60–90 seconds)
 
