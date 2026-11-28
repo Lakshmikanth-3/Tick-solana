@@ -29,6 +29,17 @@
 
 ---
 
+## How it fits the tracks
+
+| Track | What is there | See it |
+|---|---|---|
+| Best app on Solana | A Rust (Anchor) program on devnet, a web app, public proof pages, tests | [Program](solana/programs/tick/src/lib.rs), [live app](https://tick-solana.vercel.app/trade) |
+| DeFi | SPL tokens staked into program-owned vaults, settled on a Pyth price, paid out parimutuel with no house setting odds | [How the market works](#how-the-market-works) |
+| Agents | An HTTP game an AI agent can play from its own devnet wallet, within limits the server enforces (one fixed stake, five rounds). Tested so far with a scripted player | [An AI agent can play it](#an-ai-agent-can-play-it) |
+| Byte | The game document, a spectator screen and an audience bet on whether the agent wins | [Game document](docs/byte/tick-game.md) |
+
+---
+
 ## For judges: read in this order
 
 | | What | Where |
