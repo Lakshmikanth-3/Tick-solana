@@ -244,6 +244,7 @@ installed Chrome, so there is nothing extra to download:
 cd app
 npm test              # every page and control, mobile width, and what the API must refuse; spends nothing
 npm run test:guest    # one guest from first visit to proof page; spends devnet funds
+npm run test:wallet   # sign in and stake with a browser wallet (a stand-in, not Phantom itself)
 node e2e/timing.mjs   # times 30s and 1m windows from tap to payout; spends devnet funds
 ```
 
@@ -395,7 +396,8 @@ Solana in October 2026 (`deployed.json`: devnet, 2026-10-14).
   at once, made winners and refunds claim automatically (winners had not been paid), shortened the wait
   for a result, and added a timing check. Then stopped guest wallets refilling on every reload, sped up
   server confirmations, showed the landing headline without waiting for scripts, and added link preview
-  images.
+  images. On 29 November: fixed browser wallets (Phantom, Solflare) not being detected, and reconnecting
+  them after a reload.
 
 AI coding assistance (Claude) was used for parts of the code, testing and documentation; commits it
 helped with carry a co-author line.
