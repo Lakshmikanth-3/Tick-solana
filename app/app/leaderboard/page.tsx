@@ -51,9 +51,9 @@ export default async function LeaderboardPage() {
               <div className="chain-head" role="row">
                 <span>#</span><span>Trader</span><span>Net</span><span>W · L</span><span>Volume</span><span>Markets</span>
               </div>
-              {data.rows.map((r, i) => (
+              {data.rows.map((r) => (
                 <div className="chain-row" role="row" key={r.owner}>
-                  <span className="mono">{i + 1}</span>
+                  <span className="mono">{r.rank}</span>
                   <span>
                     <Link href={`/w/${r.owner}`} className="mono">{short(r.owner)}</Link>
                     {r.isHouse && <em className="chain-badge" title="The server's wallet, which takes the other side of a lone stake so a solo trader still gets a real result.">demo liquidity</em>}

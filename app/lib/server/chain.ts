@@ -227,7 +227,7 @@ export function walletSummary(owner: string): Promise<WalletSummary> {
 
 /* ------------------------------------------------------------------ leaderboard */
 
-export interface LeaderRow { owner: string; isHouse: boolean; net: number; wins: number; losses: number; volume: number; markets: number }
+export interface LeaderRow { rank: number; owner: string; isHouse: boolean; net: number; wins: number; losses: number; volume: number; markets: number }
 export interface Leaderboard {
   rows: LeaderRow[];
   totals: { markets: number; settled: number; traders: number; volume: number; stakes: number };
@@ -239,7 +239,7 @@ export function leaderboard(): Promise<Leaderboard> {
     const byAddress = new Map(markets.filter((m) => m.mint === MINT).map((m) => [m.address, m]));
     const nowS = Math.floor(Date.now() / 1000);
     const house = housePubkey();
-    const rows = new Map<string, LeaderRow & { marketSet: Set<string> }>();
+    const rows = new Map<string, Omit<LeaderRow, "rank"> & { marketSet: Set<string> }>();
     let stakes = 0;
     for (const p of positions) {
       const m = byAddress.get(p.market);
@@ -255,10 +255,12 @@ export function leaderboard(): Promise<Leaderboard> {
       row.markets = row.marketSet.size;
       rows.set(p.owner, row);
     }
-    const list = [...rows.values()]
+    const ranked = [...rows.values()]
       .map(({ marketSet: _unused, ...r }) => r)
       .sort((a, b) => b.net - a.net || b.volume - a.volume)
-      .slice(0, 50);
+      .map((r, i) => ({ ...r, rank: i + 1 }));
+    // The top 50, plus the demo liquidity wallet wherever it stands: it is disclosed, so it is shown.
+    const list = ranked.filter((r) => r.rank <= 50 || r.isHouse);
     const live = [...byAddress.values()];
     return {
       rows: list,
