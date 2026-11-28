@@ -365,6 +365,9 @@ Of the deployed program — each with a proposed fix in [`docs/V2_PROGRAM.md`](d
 - **Accounts are never closed**, so rent stays locked and state only grows.
 - **The strike is not checked on chain.** The app converges on one strike by convention; another
   client could open a market at any strike.
+- **Pyth's confidence interval is not checked.** The program checks the price's owner, verification
+  level, feed and age, but accepts it however wide its confidence band is.
+- **There is no pause.** Nothing can stop new stakes if a fault is found, short of an upgrade.
 
 Of the app:
 

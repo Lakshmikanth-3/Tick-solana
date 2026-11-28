@@ -69,3 +69,21 @@ of showing raw bytes, which makes every transaction link the app shows readable.
 `solana-verify` (OtterSec) builds the program in a pinned Docker image and records that the on-chain
 bytes match a given commit. Explorers then show "verified", which is the strongest cheap trust signal
 there is.
+
+## 8. Check Pyth's confidence interval
+
+The program reads `conf` but never uses it, so a price with a very wide band can decide a market.
+
+**Fix:** refuse a stake or a settlement when `conf` exceeds a set fraction of the price.
+
+## 9. An emergency pause
+
+A timelock on upgrades protects users and also slows the response to a live fault.
+
+**Fix:** a narrowly scoped pause that stops new stakes only. It must not move funds or block `settle` or
+`claim`.
+
+## 10. Who holds the upgrade keys
+
+**Fix:** move the authority to a multisig with a delay, with named holders, hardware wallets and a
+recovery plan. The current holder can transfer it without any change to the program.
