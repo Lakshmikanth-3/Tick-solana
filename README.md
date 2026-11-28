@@ -236,7 +236,7 @@ so a mismatch between the app and the program fails here first.
 Covered: pools and positions after stakes; the 10s price margin at its boundary; stakes after the
 close and below the minimum; a spoofed oracle account, a partially verified update and a wrong feed;
 settling early, the ±20s settlement tolerance at its boundary, settling twice; equality going to
-BELOW; one-sided voids refunding in full; exact payouts, the settler's bounty and the stranded fee;
+BELOW; one-sided voids refunding in full; the 10-minute void of an unsettled market at its boundary, refunding both sides; exact payouts, the settler's bounty and the stranded fee;
 double claims and claims before settlement.
 
 ```bash

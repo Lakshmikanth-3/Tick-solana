@@ -258,6 +258,29 @@ describe("settle", () => {
     ok(claim(svm, alice));
     assert.equal(tokens(svm, alice.publicKey), 100_000_000n);
   });
+
+  it("voids a two-sided market left unsettled for over 10 minutes, and refunds both sides in full", () => {
+    const { svm, alice, bob, settler } = twoSided();
+    // No price near the close ever arrives: the one on chain is the one the stakes used.
+    setTime(svm, CLOSE + 600);
+    assert.equal(errorOf(settle(svm, settler)), "PriceOutOfWindow");
+    assert.equal(market(svm).settled, false);
+
+    setTime(svm, CLOSE + 601);
+    const before = tokens(svm, settler.publicKey);
+    ok(settle(svm, settler));
+    const m = market(svm);
+    assert.equal(m.settled, true);
+    assert.equal(m.void, true);
+    assert.equal(m.fee, 0n);
+    assert.equal(tokens(svm, settler.publicKey), before);
+
+    ok(claim(svm, alice));
+    ok(claim(svm, bob));
+    assert.equal(tokens(svm, alice.publicKey), 100_000_000n);
+    assert.equal(tokens(svm, bob.publicKey), 100_000_000n);
+    assert.equal(vaultTokens(svm), 0n);
+  });
 });
 
 describe("claim", () => {
