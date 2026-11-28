@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { usePrivy } from "@privy-io/react-auth";
-import { useWallets, useCreateWallet, useSignAndSendTransaction } from "@privy-io/react-auth/solana";
+import { useWallets, useCreateWallet, useSignAndSendTransaction, useSignTransaction } from "@privy-io/react-auth/solana";
 import { Connection, PublicKey, Transaction } from "@solana/web3.js";
 import bs58 from "bs58";
 import { createAssociatedTokenAccountInstruction, getAccount } from "@solana/spl-token";
@@ -17,8 +17,10 @@ import type { GuestPurpose } from "@/lib/guestMessage";
 /**
  * Staking on Solana from the browser.
  *
- * Two kinds of wallet sign here. A signed-in trader has a Privy embedded wallet, which signs without
- * a prompt. A guest has a keypair kept in this browser (lib/guest), which signs locally. Above the
+ * Three kinds of wallet sign here. A trader signed in with email or a social account has a Privy
+ * embedded wallet, which signs without a prompt. One signed in with their own wallet (Phantom,
+ * Solflare) approves each transaction there. A guest has a keypair kept in this browser (lib/guest).
+ * Above the
  * single `sendSigned` below, nothing cares which: the transaction, the program and the result are
  * the same.
  *
@@ -50,8 +52,16 @@ export function useSolanaWallet() {
   }
   const { wallets } = useWallets();
   const { createWallet } = useCreateWallet();
+  const { authenticated, user } = usePrivy();
   /* eslint-enable react-hooks/rules-of-hooks */
-  const wallet = wallets[0] ?? null;
+  // Only a wallet linked to the signed-in account is used. A browser wallet can be connected without
+  // belonging to it, and the server would refuse to fund it or match its stakes.
+  const linked = new Map<string, boolean>(); // address -> is it the trader's own (external) wallet
+  for (const a of authenticated ? (user?.linkedAccounts ?? []) : []) {
+    if (a.type === "wallet" && a.chainType === "solana") linked.set(a.address, a.walletClientType !== "privy");
+  }
+  // Signed in with their own wallet: that one wins over any embedded wallet.
+  const wallet = wallets.find((w) => linked.get(w.address) === true) ?? wallets.find((w) => linked.has(w.address)) ?? null;
   // A signed-in wallet always wins over a guest key left in this browser.
   const address = wallet?.address ?? guest;
   return {
@@ -97,6 +107,8 @@ export function useSolanaStake() {
   const { wallet, address, isGuest } = useSolanaWallet();
   /* eslint-disable-next-line react-hooks/rules-of-hooks -- HAS_PRIVY is constant; see above. */
   const { signAndSendTransaction } = HAS_PRIVY ? useSignAndSendTransaction() : { signAndSendTransaction: null };
+  /* eslint-disable-next-line react-hooks/rules-of-hooks -- HAS_PRIVY is constant; see above. */
+  const { signTransaction } = HAS_PRIVY ? useSignTransaction() : { signTransaction: null };
   const auth = useWalletAuth();
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState("");
@@ -116,6 +128,15 @@ export function useSolanaStake() {
         if (!kp) throw new Error("The guest session has ended.");
         tx.sign(kp);
         signature = await connection.sendRawTransaction(tx.serialize());
+      } else if (wallet && signTransaction && wallet.standardWallet.name !== "Privy") {
+        // The trader's own wallet only signs; the app sends it to its own cluster. A wallet left on
+        // mainnet would otherwise send a devnet transaction to the wrong network.
+        const { signedTransaction } = await signTransaction({
+          transaction: tx.serialize({ requireAllSignatures: false, verifySignatures: false }),
+          wallet,
+          chain: "solana:devnet",
+        });
+        signature = await connection.sendRawTransaction(signedTransaction);
       } else {
         if (!wallet || !signAndSendTransaction) throw new Error("No Solana wallet yet.");
         // Privy signs bytes, not a Transaction object, and the cluster is named per call.
@@ -131,7 +152,7 @@ export function useSolanaStake() {
       await confirmByPolling(connection, signature);
       return { signature, confirmMs: Math.round(performance.now() - started) };
     },
-    [isGuest, wallet, signAndSendTransaction, connection],
+    [isGuest, wallet, signAndSendTransaction, signTransaction, connection],
   );
 
   const submit = useCallback(
