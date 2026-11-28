@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePrivy } from "@privy-io/react-auth";
-import { useWallets, useCreateWallet } from "@privy-io/react-auth/solana";
+import { useWallets, useCreateWallet, useStandardWallets } from "@privy-io/react-auth/solana";
 
 /**
  * Makes sure a signed-in account has a Solana wallet.
@@ -13,7 +13,9 @@ import { useWallets, useCreateWallet } from "@privy-io/react-auth/solana";
  * still ask for the wallet, with no UI of its own.
  */
 export function SolanaWalletGuard() {
-  const { ready, authenticated } = usePrivy();
+  const { ready, authenticated, user } = usePrivy();
+  const { wallets: installed } = useStandardWallets();
+  const reconnected = useRef(new Set<string>());
   const { wallets } = useWallets();
   const { createWallet } = useCreateWallet();
   const asked = useRef(false);
@@ -31,6 +33,23 @@ export function SolanaWalletGuard() {
       asked.current = true;
     });
   }, [ready, authenticated, wallets.length, createWallet]);
+
+  // A trader who signed in with their own wallet has to be reconnected to it after a reload. Privy
+  // does not always do that, and the app then fell back to another wallet, so their stakes seemed to
+  // vanish. A silent connect never prompts: a wallet that has not approved this site just says no.
+  useEffect(() => {
+    if (!ready || !authenticated) return;
+    const missing = (user?.linkedAccounts ?? []).some((a) =>
+      a.type === "wallet" && a.chainType === "solana" && a.walletClientType !== "privy" && !wallets.some((w) => w.address === a.address));
+    if (!missing) return;
+    for (const wallet of installed) {
+      const connect = (wallet.features as Record<string, unknown>)["standard:connect"] as
+        { connect: (input: { silent: boolean }) => Promise<unknown> } | undefined;
+      if (wallet.name === "Privy" || !connect || reconnected.current.has(wallet.name)) continue;
+      reconnected.current.add(wallet.name);
+      void connect.connect({ silent: true }).catch(() => {});
+    }
+  }, [ready, authenticated, user, wallets, installed]);
 
   return null;
 }
