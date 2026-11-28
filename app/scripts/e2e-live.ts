@@ -88,7 +88,7 @@ async function main() {
     const posted = await readPrice(c, feedId).catch(() => null);
     const age = posted ? Math.floor(Date.now() / 1000) - posted.publishTime : Infinity;
     let priceUpdate;
-    if (age > RULES.acceptMarginSeconds) {
+    if (age > RULES.acceptMarginSeconds - 4) {
       log(`  sponsored SOL/USD price is ${Number.isFinite(age) ? age + "s" : "missing"} old -> POST /api/solana/price`);
       const t0 = Date.now();
       // Price posting needs proof of a wallet: the staking wallet signs the same message a guest does.
