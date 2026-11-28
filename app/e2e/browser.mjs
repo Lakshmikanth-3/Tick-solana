@@ -100,5 +100,5 @@ export async function openBrowser() {
     await sleep(800);
     try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may still hold a file */ }
   };
-  return { js, until, text, go, click, mobile, screenshot, close, exceptions, badResponses, hosts };
+  return { send, js, until, text, go, click, mobile, screenshot, close, exceptions, badResponses, hosts };
 }

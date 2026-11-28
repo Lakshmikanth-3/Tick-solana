@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "node --test --test-concurrency=1 e2e/api.test.mjs e2e/pages.test.mjs",
     "test:guest": "node --test e2e/guest.test.mjs",
+    "test:wallet": "node --test e2e/wallet.test.mjs",
     "e2e:chain": "tsx scripts/e2e-live.ts && tsx scripts/e2e-guest.ts && tsx scripts/e2e-byte.ts"
   },
   "dependencies": {
