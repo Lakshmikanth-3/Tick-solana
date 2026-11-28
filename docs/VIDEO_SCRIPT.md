@@ -2,22 +2,25 @@
 
 ## Main video (must be under 3:00; this script is about 2:50)
 
-Record at 1080p with no bookmarks bar. Use one normal and one private window (two normal windows share
-a guest wallet), the same asset and a 2-minute window, and check both show the same strike. Do one
-practice round first and cut the waiting in the edit.
+Record at 1080p with no bookmarks bar, in a fresh private window. Open on `/trade` with the **1m**
+window and its strike visible. Do one practice round first, cut the waiting in the edit, and keep a
+second complete take as a backup.
 
 | Time | On screen | Say |
 |---|---|---|
-| 0:00–0:25 | Landing page | "Will SOL be higher than this when the window closes? Make the call, then check the result yourself. With Tick, a Solana program holds the stakes and a Pyth price decides." |
-| 0:25–0:40 | Two guest windows | "No sign-up. These are devnet wallets with test tokens, both run by me for this demo." |
-| 0:40–1:00 | Stake Above in one, Below in the other | "Same market, opposite sides. Our labelled demo wallet may join too, and you'll see it." |
-| 1:00–1:15 | Countdown and result | "The winning side takes the losing pool, minus a 2% fee." |
-| 1:15–2:05 | Proof page and one Explorer link, slowly | "Here is the settlement price. Here is the payout calculation. Here is the transaction on Solana. Check it yourself." |
-| 2:05–2:40 | Code and README | "An Anchor program, Pyth and Next.js. Devnet only. One wallet can upgrade the program, and half the fee stays locked. Much of this was built before the hackathon. Next: real two-sided demand." |
-| 2:40–2:50 | Team | "I'm Lakshmikanth S. Thanks for watching." |
+| 0:00–0:12 | `/trade`, strike visible | "Will SOL finish above this price, or below? Make your call. Results land about ten seconds after close, and you can verify them on Solana yourself." |
+| 0:12–0:20 | Click **Try as a guest** | "I'm entering solo; the original was another developer's work. Details in the README." |
+| 0:20–0:28 | Select **1m**, tap **Above** | "No sign-up, test tokens, one tap." |
+| 0:28–0:50 | Confirmation and demo wallet message | "Confirmed on Solana. I'm alone, so the app's labelled demo wallet takes the other side." |
+| 0:50–1:20 | Countdown (waiting cut), result | "A Pyth price decides." Then what happened: "The winnings are claimed to my wallet automatically," or "My stake goes to the winning side, minus the fee." |
+| 1:20–1:55 | Proof page, zoomed, one Explorer link | "Here's the price. Here's the math. Here's the transaction." |
+| 1:55–2:10 | README architecture diagram | "A Next.js app, an Anchor program holding the stakes, and Pyth prices." |
+| 2:10–2:35 | README known limitations | "Devnet only. Real demand is unproven. One wallet can upgrade the program, and half the fee stays locked." |
+| 2:35–2:50 | README provenance | "I'm Lakshmikanth S. Much of this was built before the hackathon, starting from another developer's original. The README says who, what and when." |
 
-Check every stake on the proof page and narrate what is actually there. Stake early in the window: the
-buttons lock for its last 15 seconds, and the result and payout take about 15 seconds after the close.
+Narrate only what is on screen: use one market from stake to proof, and read the real result. "About
+ten seconds" comes from test runs of 7 to 11 seconds after the close; winnings arrive a few seconds
+later. The buttons lock for a window's last 15 seconds.
 
 ## Byte video (short, about 60–90 seconds)
 
