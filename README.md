@@ -234,14 +234,13 @@ sequenceDiagram
 ## Market lifecycle
 
 ```mermaid
-stateDiagram-v2
-  [*] --> Open: first stake creates the market
-  Open --> Closed: window ends
-  Closed --> Settled: settle() with a valid Pyth price
-  Closed --> Void: only one side staked
-  Closed --> Void: unsettled for 10 minutes
-  Settled --> Paid: winners claim
-  Void --> Refunded: everyone claims their stake
+flowchart LR
+  O["Open<br/>first stake creates the market"] --> C["Closed<br/>the window ends"]
+  C -->|"two sides, valid Pyth price"| S["Settled<br/>2% of the losing pool"]
+  C -->|"only one side staked"| V["Void"]
+  C -->|"unsettled for 10 minutes"| V
+  S -->|"winners claim"| W["Paid"]
+  V -->|"everyone claims"| R["Refunded in full"]
 ```
 
 ---
