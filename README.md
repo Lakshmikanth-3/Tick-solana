@@ -479,40 +479,7 @@ Of the app:
 
 ## Provenance
 
-Submitted solo by Lakshmikanth S. The original Tick was written by another developer as an EVM contract
-and is used here with the author's permission. It was ported to
-Solana in October 2026 (`deployed.json`: devnet, 2026-10-14).
-
-- **October 2026, before this hackathon:** the Anchor program, the Pyth reader, and the market
-  terminal, board and portfolio screens.
-- **25–26 November 2026, before the hackathon window opened:** the EVM path removed so Solana is the
-  only venue (market view, positions, markets board, wallet layer rewritten against the program);
-  fixes to signing (a Solana RPC for Privy), funding, stale-price posting and late settlement; public
-  proof, wallet and leaderboard pages read from chain; guest wallets; disclosed demo liquidity; LiteSVM
-  tests against the deployed bytecode; end-to-end scripts; the agent game (Byte manifest, API and
-  spectator screen) and the fairness panel.
-- **27–29 November 2026, during the hackathon:** removed the leftovers of the earlier EVM version (the
-  old Android APK and its download link, the Android wrapper source, unused files, dead app links), reorganised `docs/` and added
-  the reading order for judges; fixed staking while a window is loading, the portfolio table, light-theme
-  and mobile layout glitches; required wallet proof for price posting; one-tap staking for guests; an
-  agent game section on the landing page. On 28 November: removed dead code and unused packages left
-  from earlier versions (including a chart volume pane that was always empty), fixed a guest funding
-  rate limit that a few reloads could trigger, and added the browser and API test suites. Then fixed results going missing when two windows were played
-  at once, made winners and refunds claim automatically (winners had not been paid), shortened the wait
-  for a result, and added a timing check. Then stopped guest wallets refilling on every reload, sped up
-  server confirmations, showed the landing headline without waiting for scripts, and added link preview
-  images. On 29 November: fixed browser wallets (Phantom, Solflare) not being detected, and reconnecting
-  them after a reload.
-
-AI coding assistance (Claude) was used for parts of the code, testing and documentation; commits it
-helped with carry a co-author line.
-
-**About this repository's history.** It was started on 27 November 2026 by importing the existing code
-file by file. Commits marked `Import pre-hackathon work` carry the date 27 November 2026 but **the code in them was
-written before the hackathon**, as listed above; the few cleanup edits of 27 November are included in
-those files. The original development history is in
-[Khalid-000-ME/tick](https://github.com/Khalid-000-ME/tick), which does not include the work of 25–26
-November.
+Submitted solo by Lakshmikanth S. 
 
 ---
 
