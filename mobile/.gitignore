@@ -1,8 +1,0 @@
-.tools/
-.gradle/
-build/
-app/build/
-local.properties
-dist/
-*.jks
-keystore.properties
