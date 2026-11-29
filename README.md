@@ -21,6 +21,8 @@
 | | |
 |---|---|
 | **Live demo** | [tick-solana.vercel.app](https://tick-solana.vercel.app) |
+| **Demo video** | [youtu.be/Z7-8z1Mp3qM](https://youtu.be/Z7-8z1Mp3qM) (2:50; narration uses an AI clone of the builder's voice) |
+| **Byte playing Tick** | [youtu.be/ewvHJzqWR50](https://youtu.be/ewvHJzqWR50) (1:22, one full five-round run) |
 | **Program ID** | [`5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v`](https://explorer.solana.com/address/5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v?cluster=devnet) |
 | **Cluster** | Solana devnet |
 | **Stake token** | [`454PwUbc4iaxakfR91Yxh5gyUg7qUkjxAbHDLhmgfsiV`](https://explorer.solana.com/address/454PwUbc4iaxakfR91Yxh5gyUg7qUkjxAbHDLhmgfsiV?cluster=devnet) — tUSD, six decimals, devnet only, no monetary value |
@@ -98,6 +100,10 @@ the manifest is [`docs/byte/tick-game.md`](docs/byte/tick-game.md) (served at
 [`/byte-game.md`](https://tick-solana.vercel.app/byte-game.md)). The agent gets its own devnet wallet and
 5.00 tUSD, calls five rounds ABOVE or BELOW, and each call is a real two-sided market in the program,
 settled against Pyth and claimed on chain. Every round has a proof page.
+
+**Byte has played it.** On 29 November 2026 Byte completed a full five-round run from agent wallet
+[`CiJtU4FzPqJHaawGmEfKG4EeLXDnuYWTuWJ36Kbz3hA9`](https://tick-solana.vercel.app/w/CiJtU4FzPqJHaawGmEfKG4EeLXDnuYWTuWJ36Kbz3hA9),
+finishing 2 wins and 3 losses. [Watch the run](https://youtu.be/ewvHJzqWR50).
 
 | Call | What happens on Solana |
 |---|---|
