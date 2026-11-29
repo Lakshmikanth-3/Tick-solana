@@ -10,7 +10,9 @@
   <a href="https://youtu.be/ewvHJzqWR50"><b>Byte playing Tick (1:22)</b></a>
 </p>
 
-[![Watch the demo](https://img.youtube.com/vi/Z7-8z1Mp3qM/hqdefault.jpg)](https://youtu.be/Z7-8z1Mp3qM)
+[![Watch the Tick demo (2:50)](docs/images/demo-thumbnail.jpg)](https://youtu.be/Z7-8z1Mp3qM)
+
+[![Watch Byte play Tick (1:22)](docs/images/byte-thumbnail.jpg)](https://youtu.be/ewvHJzqWR50)
 
 ## The problem
 
