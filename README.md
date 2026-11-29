@@ -1,22 +1,42 @@
+<p align="center"><img src="docs/images/banner.png" alt="Tick" width="640"></p>
+
 # Tick
 
 **Checking SOL's price? Turn your hunch into a 30-second call, then verify the payout yourself on Solana.**
 
-## In one minute
+<p align="center">
+  <a href="https://tick-solana.vercel.app/trade"><b>Try it now, no sign-up</b></a> ·
+  <a href="https://youtu.be/Z7-8z1Mp3qM"><b>Watch the demo (2:50)</b></a> ·
+  <a href="https://youtu.be/ewvHJzqWR50"><b>Byte playing Tick (1:22)</b></a>
+</p>
 
-- **The problem.** In quick price games you usually have to trust the operator's price and payout.
-- **What Tick does.** Call whether the price will finish above or below a strike when a short window
-  (30 seconds to 5 minutes) closes. Anyone can settle it, and the winning side splits the losing side's
-  pool, minus a 2% fee on that pool. There is no order book: the pools are the market, and the pools,
-  the strike and the payout all live in one Anchor program written in Rust.
-- **Who it is for.** Someone who wants a quick price call they can check.
-- **Why Solana.** Short windows need quick, low-cost transactions. Every result is on chain, so anyone
-  can check a payout independently instead of taking our word.
-- **Liquidity, honestly.** Users stake against each other. When someone stakes alone, a labelled demo
-  wallet takes the other side; it also plays opposite the AI-agent game. Real two-sided demand is not
-  yet proven.
-- **Status.** Devnet only, with test tokens. Much was built before the hackathon, starting from another
-  developer's original: see [Provenance](#provenance).
+[![Watch the demo](https://img.youtube.com/vi/Z7-8z1Mp3qM/hqdefault.jpg)](https://youtu.be/Z7-8z1Mp3qM)
+
+## The problem
+
+In quick price games you have to trust the operator: their price, their payout, their word. If something
+goes wrong, you cannot check.
+
+## The solution
+
+Tick is a prediction market on Solana. Call whether a price will finish **above or below** a strike when a
+short window (30 seconds to 5 minutes) closes. An Anchor program written in Rust holds the stakes, checks
+a Pyth price, and pays the winners from the losing side's pool, minus a 2% fee. There is no order book and
+no house setting odds, and **every market has a proof page** showing the price, the payout arithmetic and
+the transactions.
+
+## Why Solana
+
+- **Speed and cost.** A short window needs transactions that confirm in seconds and cost a fraction of a
+  cent. In tests a stake confirmed in about 1.5 to 8 seconds and results appeared 8 to 11 seconds after the close.
+- **Custody and rules in a program.** Stakes sit in program-owned vaults and payouts follow fixed rules.
+  Today one wallet can still upgrade the program (see [Known limitations](#known-limitations)).
+- **Verifiability.** Every result is on chain, so anyone can recompute it instead of trusting us.
+
+## Who it is for
+
+Someone who wants a quick price call they can check. Demand is not yet proven: see
+[Demo liquidity, disclosed](#demo-liquidity-disclosed).
 
 | | |
 |---|---|
@@ -25,11 +45,33 @@
 | **Byte playing Tick** | [youtu.be/ewvHJzqWR50](https://youtu.be/ewvHJzqWR50) (1:22, one full five-round run) |
 | **Program ID** | [`5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v`](https://explorer.solana.com/address/5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v?cluster=devnet) |
 | **Cluster** | Solana devnet |
-| **Stake token** | [`454PwUbc4iaxakfR91Yxh5gyUg7qUkjxAbHDLhmgfsiV`](https://explorer.solana.com/address/454PwUbc4iaxakfR91Yxh5gyUg7qUkjxAbHDLhmgfsiV?cluster=devnet) — tUSD, six decimals, devnet only, no monetary value |
+| **Stake token** | [`454PwUbc4iaxakfR91Yxh5gyUg7qUkjxAbHDLhmgfsiV`](https://explorer.solana.com/address/454PwUbc4iaxakfR91Yxh5gyUg7qUkjxAbHDLhmgfsiV?cluster=devnet): tUSD, six decimals, devnet only, no monetary value |
 | **Oracle** | Pyth, read from the receiver's own price accounts |
-| **Source** | `solana/programs/tick/src/lib.rs` |
+| **Source** | [`solana/programs/tick/src/lib.rs`](solana/programs/tick/src/lib.rs) |
 
----
+## See it
+
+| | |
+|---|---|
+| ![The trade screen](docs/images/trade.jpg) | ![A market's proof page](docs/images/proof.jpg) |
+| **Trade:** pick a window, take a side. | **Proof:** the price, the rule and every position. |
+| ![Payout arithmetic](docs/images/payout.jpg) | ![Leaderboard and fairness](docs/images/leaderboard.jpg) |
+| **Payout:** the real pool sizes and the 2% fee. | **Leaderboard:** results and fairness stats read from chain. |
+
+## Proof and verification links
+
+Nothing below is a screenshot of ours: each link reads the chain or the code.
+
+| Check | Link |
+|---|---|
+| The deployed program | [Solana Explorer](https://explorer.solana.com/address/5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v?cluster=devnet) |
+| A real market from the demo, with every position and transaction | [Proof page](https://tick-solana.vercel.app/m/BqBBB52ugJQSucQGus6PnHv51akfiApbguVFL8xC8jYb) |
+| All markets, wins, losses and fairness stats | [Leaderboard](https://tick-solana.vercel.app/leaderboard) |
+| Byte's agent wallet and its five rounds | [Wallet record](https://tick-solana.vercel.app/w/CiJtU4FzPqJHaawGmEfKG4EeLXDnuYWTuWJ36Kbz3hA9) |
+| The code that moves funds | [stake](https://github.com/Lakshmikanth-3/Tick-solana/blob/7bb9c53/solana/programs/tick/src/lib.rs#L47), [settle](https://github.com/Lakshmikanth-3/Tick-solana/blob/7bb9c53/solana/programs/tick/src/lib.rs#L111), [claim](https://github.com/Lakshmikanth-3/Tick-solana/blob/7bb9c53/solana/programs/tick/src/lib.rs#L190) |
+| The price checks | [`pyth.rs`](https://github.com/Lakshmikanth-3/Tick-solana/blob/7bb9c53/solana/programs/tick/src/pyth.rs#L56) |
+| The tests, including the 10-minute void | [`program.test.ts`](https://github.com/Lakshmikanth-3/Tick-solana/blob/c544739/solana/tests/program.test.ts#L262) |
+| Tests passing on every push | [GitHub Actions](https://github.com/Lakshmikanth-3/Tick-solana/actions) |
 
 ## How it fits the tracks
 
@@ -37,8 +79,8 @@
 |---|---|---|
 | Best app on Solana | A Rust (Anchor) program on devnet, a web app, public proof pages, tests | [Program](solana/programs/tick/src/lib.rs), [live app](https://tick-solana.vercel.app/trade) |
 | DeFi | SPL tokens staked into program-owned vaults, settled on a Pyth price, paid out parimutuel with no house setting odds | [How the market works](#how-the-market-works) |
-| Agents | An HTTP game an AI agent can play from its own devnet wallet, within limits the server enforces (one fixed stake, five rounds). Tested so far with a scripted player | [An AI agent can play it](#an-ai-agent-can-play-it) |
-| Byte | The game document, a spectator screen and an audience bet on whether the agent wins | [Game document](docs/byte/tick-game.md) |
+| Agentic | Byte completed a full five-round run from the agent's own devnet wallet, within limits the server enforces (one fixed stake, five rounds) | [Byte video](https://youtu.be/ewvHJzqWR50), [An AI agent can play it](#an-ai-agent-can-play-it) |
+| Byte | The game document, a spectator screen, an audience bet on whether the agent wins, and a completed run | [Game document](docs/byte/tick-game.md) |
 
 ---
 
@@ -46,15 +88,16 @@
 
 | | What | Where |
 |---|---|---|
-| 1 | Try the live app (about a minute, no sign-up) | [Try it in thirty seconds](#try-it-in-thirty-seconds) |
-| 2 | The on-chain program: three instructions | [`solana/programs/tick/src/lib.rs`](solana/programs/tick/src/lib.rs) |
-| 3 | The Pyth reader | [`solana/programs/tick/src/pyth.rs`](solana/programs/tick/src/pyth.rs) |
-| 4 | Tests against the deployed bytecode | [`solana/tests/program.test.ts`](solana/tests/program.test.ts) |
-| 5 | The client: instructions, PDAs, account decoding | [`app/lib/solana/program.ts`](app/lib/solana/program.ts) |
-| 6 | Public pages read straight from chain | [`app/lib/server/chain.ts`](app/lib/server/chain.ts) |
-| 7 | Solana libraries and SDKs used | [Libraries](#solana-libraries-and-sdks-used) |
-| 8 | Limitations and the v2 plan | [Known limitations](#known-limitations), [`docs/V2_PROGRAM.md`](docs/V2_PROGRAM.md) |
-| 9 | What was built when | [Provenance](#provenance) |
+| 1 | Watch the demo, then try the app (about a minute, no sign-up) | [Video](https://youtu.be/Z7-8z1Mp3qM), [Try it](#try-it-in-thirty-seconds) |
+| 2 | How a round works | [Working flow](#working-flow) |
+| 3 | The on-chain program: three instructions | [`solana/programs/tick/src/lib.rs`](solana/programs/tick/src/lib.rs) |
+| 4 | The Pyth reader | [`solana/programs/tick/src/pyth.rs`](solana/programs/tick/src/pyth.rs) |
+| 5 | Tests against the deployed bytecode | [`solana/tests/program.test.ts`](solana/tests/program.test.ts) |
+| 6 | The client: instructions, PDAs, account decoding | [`app/lib/solana/program.ts`](app/lib/solana/program.ts) |
+| 7 | Public pages read straight from chain | [`app/lib/server/chain.ts`](app/lib/server/chain.ts) |
+| 8 | Solana libraries and SDKs used | [Libraries](#solana-libraries-and-sdks-used) |
+| 9 | Limitations and the v2 plan | [Known limitations](#known-limitations), [`docs/V2_PROGRAM.md`](docs/V2_PROGRAM.md) |
+| 10 | What was built when | [Provenance](#provenance) |
 
 ---
 
@@ -147,18 +190,58 @@ That script's player is a one-line momentum rule, not an AI.
 
 ```mermaid
 flowchart LR
-  B["Browser: Next.js app<br/>guest or Privy wallet"]
+  B["Browser: Next.js app<br/>guest or wallet"]
   S["Next.js API routes<br/>fund, price, demo liquidity, settle, agent game"]
   P["Tick program (Anchor)<br/>stake, settle, claim"]
   O["Pyth receiver<br/>price accounts"]
   H["Pyth Hermes<br/>signed prices"]
+  Y["Byte or any agent<br/>over HTTP"]
   B -- "signs stake and claim" --> P
   B -- "requests" --> S
+  Y -- "start, predict, reveal" --> S
   S -- "fetches update" --> H
   S -- "posts price" --> O
   S -- "treasury signs" --> P
   P -- "reads and verifies" --> O
   P -- "accounts: markets, vaults, positions" --> B
+```
+
+## Working flow
+
+One round, from the first tap to the proof page:
+
+```mermaid
+sequenceDiagram
+  actor T as Trader
+  participant A as Tick app
+  participant P as Tick program
+  participant Y as Pyth
+  participant D as Demo wallet
+  T->>A: Pick a window, tap Above
+  A->>Y: Get a fresh signed price
+  A->>P: stake(strike, side, amount) with that price
+  P-->>T: Stake held in the market's vault
+  A->>D: Ask the other side to be filled if empty
+  D->>P: stake on the other side
+  Note over P: Window closes
+  A->>P: settle() with a Pyth price from within 20s of the close
+  P-->>P: Decide, take 2% of the losing pool
+  A->>P: claim() for the winner
+  P-->>T: Payout to the wallet
+  T->>A: Open the proof page
+```
+
+## Market lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Open: first stake creates the market
+  Open --> Closed: window ends
+  Closed --> Settled: settle() with a valid Pyth price
+  Closed --> Void: only one side staked
+  Closed --> Void: unsettled for 10 minutes
+  Settled --> Paid: winners claim
+  Void --> Refunded: everyone claims their stake
 ```
 
 ---
@@ -210,6 +293,8 @@ late the settler runs. The receiver verifies the Wormhole signatures either way,
 paid for the price, not whether it can be trusted.
 
 ### Demo liquidity, disclosed
+
+<a id="liquidity-honestly"></a>
 
 A parimutuel market with one side empty voids and refunds, which is correct and also means someone
 trying Tick alone can never see it resolve. So after a lone stake the app asks `/api/solana/counter`,
