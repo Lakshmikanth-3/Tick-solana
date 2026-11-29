@@ -1,11 +1,14 @@
 <p align="center"><img src="docs/images/banner.png" alt="Tick" width="640"></p>
 
+> **Live site:** https://tick-solana-omega.vercel.app. The earlier link, `tick-solana.vercel.app`, was disabled by the host for a usage limit; this is the same app on a new project.
+
+
 # Tick
 
 **Checking SOL's price? Turn your hunch into a 30-second call, then verify the payout yourself on Solana.**
 
 <p align="center">
-  <a href="https://tick-solana.vercel.app/trade"><b>Try it now, no sign-up</b></a> ·
+  <a href="https://tick-solana-omega.vercel.app/trade"><b>Try it now, no sign-up</b></a> ·
   <a href="https://youtu.be/Z7-8z1Mp3qM"><b>Watch the demo (2:50)</b></a> ·
   <a href="https://youtu.be/ewvHJzqWR50"><b>Byte playing Tick (1:22)</b></a>
 </p>
@@ -42,7 +45,7 @@ Someone who wants a quick price call they can check. Demand is not yet proven: s
 
 | | |
 |---|---|
-| **Live demo** | [tick-solana.vercel.app](https://tick-solana.vercel.app) |
+| **Live demo** | [tick-solana-omega.vercel.app](https://tick-solana-omega.vercel.app) |
 | **Demo video** | [youtu.be/Z7-8z1Mp3qM](https://youtu.be/Z7-8z1Mp3qM) (2:50; narration uses an AI clone of the builder's voice) |
 | **Byte playing Tick** | [youtu.be/ewvHJzqWR50](https://youtu.be/ewvHJzqWR50) (1:22, one full five-round run) |
 | **Program ID** | [`5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v`](https://explorer.solana.com/address/5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v?cluster=devnet) |
@@ -67,9 +70,9 @@ Nothing below is a screenshot of ours: each link reads the chain or the code.
 | Check | Link |
 |---|---|
 | The deployed program | [Solana Explorer](https://explorer.solana.com/address/5adXZ1k5eYzyzsnAEkHsEjTfQdg1QMv53H9Ltjj9vV2v?cluster=devnet) |
-| A real market from the demo, with every position and transaction | [Proof page](https://tick-solana.vercel.app/m/BqBBB52ugJQSucQGus6PnHv51akfiApbguVFL8xC8jYb) |
-| All markets, wins, losses and fairness stats | [Leaderboard](https://tick-solana.vercel.app/leaderboard) |
-| Byte's agent wallet and its five rounds | [Wallet record](https://tick-solana.vercel.app/w/CiJtU4FzPqJHaawGmEfKG4EeLXDnuYWTuWJ36Kbz3hA9) |
+| A real market from the demo, with every position and transaction | [Proof page](https://tick-solana-omega.vercel.app/m/BqBBB52ugJQSucQGus6PnHv51akfiApbguVFL8xC8jYb) |
+| All markets, wins, losses and fairness stats | [Leaderboard](https://tick-solana-omega.vercel.app/leaderboard) |
+| Byte's agent wallet and its five rounds | [Wallet record](https://tick-solana-omega.vercel.app/w/CiJtU4FzPqJHaawGmEfKG4EeLXDnuYWTuWJ36Kbz3hA9) |
 | The code that moves funds | [stake](https://github.com/Lakshmikanth-3/Tick-solana/blob/7bb9c53/solana/programs/tick/src/lib.rs#L47), [settle](https://github.com/Lakshmikanth-3/Tick-solana/blob/7bb9c53/solana/programs/tick/src/lib.rs#L111), [claim](https://github.com/Lakshmikanth-3/Tick-solana/blob/7bb9c53/solana/programs/tick/src/lib.rs#L190) |
 | The price checks | [`pyth.rs`](https://github.com/Lakshmikanth-3/Tick-solana/blob/7bb9c53/solana/programs/tick/src/pyth.rs#L56) |
 | The tests, including the 10-minute void | [`program.test.ts`](https://github.com/Lakshmikanth-3/Tick-solana/blob/c544739/solana/tests/program.test.ts#L262) |
@@ -79,7 +82,7 @@ Nothing below is a screenshot of ours: each link reads the chain or the code.
 
 | Track | What is there | See it |
 |---|---|---|
-| Best app on Solana | A Rust (Anchor) program on devnet, a web app, public proof pages, tests | [Program](solana/programs/tick/src/lib.rs), [live app](https://tick-solana.vercel.app/trade) |
+| Best app on Solana | A Rust (Anchor) program on devnet, a web app, public proof pages, tests | [Program](solana/programs/tick/src/lib.rs), [live app](https://tick-solana-omega.vercel.app/trade) |
 | DeFi | SPL tokens staked into program-owned vaults, settled on a Pyth price, paid out parimutuel with no house setting odds | [How the market works](#how-the-market-works) |
 | Agentic | Byte completed a full five-round run from the agent's own devnet wallet, within limits the server enforces (one fixed stake, five rounds) | [Byte video](https://youtu.be/ewvHJzqWR50), [An AI agent can play it](#an-ai-agent-can-play-it) |
 | Byte | The game document, a spectator screen, an audience bet on whether the agent wins, and a completed run | [Game document](docs/byte/tick-game.md) |
@@ -105,7 +108,7 @@ Nothing below is a screenshot of ours: each link reads the chain or the code.
 
 ## Try it in thirty seconds
 
-1. Open [tick-solana.vercel.app/trade](https://tick-solana.vercel.app/trade) and choose
+1. Open [tick-solana-omega.vercel.app/trade](https://tick-solana-omega.vercel.app/trade) and choose
    **Try as a guest**. No sign-up: a devnet wallet is made in your browser and funded with 5.00 tUSD
    and a little SOL for fees. (Or sign in with Google, email, X or a passkey for a wallet that follows
    you across devices.)
@@ -142,12 +145,12 @@ remembers which markets you staked in, for the portfolio list):
 
 Tick is also a game for an AI agent, built to [Byte's game spec](https://app.bytearena.fun/api/game-spec):
 the manifest is [`docs/byte/tick-game.md`](docs/byte/tick-game.md) (served at
-[`/byte-game.md`](https://tick-solana.vercel.app/byte-game.md)). The agent gets its own devnet wallet and
+[`/byte-game.md`](https://tick-solana-omega.vercel.app/byte-game.md)). The agent gets its own devnet wallet and
 5.00 tUSD, calls five rounds ABOVE or BELOW, and each call is a real two-sided market in the program,
 settled against Pyth and claimed on chain. Every round has a proof page.
 
 **Byte has played it.** On 29 November 2026 Byte completed a full five-round run from agent wallet
-[`CiJtU4FzPqJHaawGmEfKG4EeLXDnuYWTuWJ36Kbz3hA9`](https://tick-solana.vercel.app/w/CiJtU4FzPqJHaawGmEfKG4EeLXDnuYWTuWJ36Kbz3hA9),
+[`CiJtU4FzPqJHaawGmEfKG4EeLXDnuYWTuWJ36Kbz3hA9`](https://tick-solana-omega.vercel.app/w/CiJtU4FzPqJHaawGmEfKG4EeLXDnuYWTuWJ36Kbz3hA9),
 finishing 2 wins and 3 losses. [Watch the run](https://youtu.be/ewvHJzqWR50).
 
 | Call | What happens on Solana |
