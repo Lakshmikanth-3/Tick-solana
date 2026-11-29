@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 /**
  * Makes Tick installable: on Android, Chrome offers Install app (a real home-screen app with no
- * browser bar), and the native shell in /mobile opens the same site. start_url is the terminal, which is
+ * browser bar). start_url is the terminal, which is
  * the app's home, not the landing page, so an installed app opens straight into the product.
  */
 export default function manifest(): MetadataRoute.Manifest {

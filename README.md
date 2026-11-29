@@ -368,7 +368,6 @@ npx tsx scripts/e2e-guest.ts   # a guest: funded, lone stake, demo liquidity, se
 | [`solana/`](solana) | **The on-chain program** (Rust, Anchor), its tests, IDL and deploy scripts |
 | [`app/`](app) | **The web app** (Next.js): pages, server routes and the Solana client |
 | [`docs/`](docs) | v2 program plan, demo video script, agent game document, logos |
-| [`mobile/`](mobile) | Source of an Android wrapper. Not built or submitted for this hackathon |
 | [`.github/`](.github/workflows) | Runs the program tests on every push |
 
 ```
@@ -491,7 +490,7 @@ Solana in October 2026 (`deployed.json`: devnet, 2026-10-14).
   tests against the deployed bytecode; end-to-end scripts; the agent game (Byte manifest, API and
   spectator screen) and the fairness panel.
 - **27–29 November 2026, during the hackathon:** removed the leftovers of the earlier EVM version (the
-  old Android APK and its download link, unused files, dead app links), reorganised `docs/` and added
+  old Android APK and its download link, the Android wrapper source, unused files, dead app links), reorganised `docs/` and added
   the reading order for judges; fixed staking while a window is loading, the portfolio table, light-theme
   and mobile layout glitches; required wallet proof for price posting; one-tap staking for guests; an
   agent game section on the landing page. On 28 November: removed dead code and unused packages left
